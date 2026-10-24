@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Indicadores de Impacto — avalluo</title>
+<script>try{if(localStorage.getItem('avll_gate_ok')==='1')document.documentElement.className+=' authed';}catch(e){}</script>
+<link rel="icon" type="image/png" href="assets/Avalluo Logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&family=Ubuntu+Mono:wght@400;700&display=swap">
+<style>
+:root{
+  --bg:#f7f8fc; --surface:#ffffff; --sunk:#f0f1f7; --ink:#0D0D14; --muted:#5a6070; --line:rgba(0,0,0,.08);
+  --accent:#1f9095; --blue:#2d43b3; --grad:linear-gradient(135deg,#1f9095,#2d43b3);
+  --accent-soft:rgba(31,144,149,.12); --reject:#d63b30; --reject-soft:rgba(214,59,48,.10);
+  --ok:#1a9640; --warn:#c47a00; --bad:#d63b30;
+  --f-display:"Ubuntu",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-body:"Ubuntu",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"Ubuntu Mono",ui-monospace,Menlo,Consolas,monospace;
+  --r:14px; --shadow:0 4px 16px rgba(0,0,0,.06);
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+h2{font-size:clamp(1.6rem,3.4vw,2.2rem);font-weight:700;line-height:1.1}
+h3{font-size:1.2rem;font-weight:700}
+p{margin:0}
+.eyebrow{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.lead{color:var(--muted);max-width:64ch;font-size:1.04rem}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+section{padding-block:48px;border-top:1px solid var(--line)}
+.sec-head{display:grid;gap:10px;margin-bottom:26px}
+
+/* topbar marca */
+.brandbar{position:sticky;top:0;z-index:12;background:rgba(255,255,255,.9);backdrop-filter:saturate(180%) blur(14px);border-bottom:1px solid var(--line)}
+.brandbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-block:11px;flex-wrap:wrap}
+.brandbar .b{display:flex;align-items:center;gap:12px;min-width:0}
+.brandbar img{height:28px;width:auto;display:block}
+.brandbar .bt{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:700}
+.brandbar .links{display:flex;gap:8px}
+.brandbar .links a{font-size:.85rem;font-weight:500;text-decoration:none;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+.brandbar .links a.on{background:var(--grad);color:#fff;border:none}
+.brandbar .links a:hover{border-color:var(--accent);color:var(--accent)}
+.brandbar .links a.on:hover{color:#fff}
+
+/* nav secciones */
+nav.top{position:sticky;top:51px;z-index:9;background:var(--surface);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:8px;scrollbar-width:none}
+nav.top a{flex:none;font-size:.85rem;color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:6px;font-weight:500;white-space:nowrap}
+nav.top a:hover,nav.top a:focus-visible{color:var(--ink);background:var(--sunk);outline:none}
+
+/* hero */
+.hero{padding-block:44px 40px}
+.hero h1{font-size:clamp(2.2rem,7vw,4.4rem);font-weight:700;line-height:.98;letter-spacing:-.02em}
+.hero h1 .strike{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--reject);text-decoration-thickness:.08em;font-weight:500}
+.hero-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:40px;align-items:end;margin-top:20px}
+.meet{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px;display:grid;gap:10px;box-shadow:var(--shadow)}
+.meet .dates{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font-family:var(--f-mono);font-size:.8rem;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:500}
+.lightbar{display:flex;gap:6px;margin-top:4px}
+.lightbar span{flex:1;height:6px;border-radius:3px}
+
+.versus{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.versus .col{padding:22px}
+.versus .col+.col{border-left:1px solid var(--line)}
+.versus .tag{display:inline-block;font-family:var(--f-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:4px;margin-bottom:14px;font-weight:500}
+.col.no .tag{background:var(--reject-soft);color:var(--reject)}
+.col.si .tag{background:var(--accent-soft);color:var(--accent)}
+.pairs{list-style:none;margin:0;padding:0;display:grid}
+.pairs li{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;padding:12px 22px;border-top:1px solid var(--line);font-size:.95rem}
+.pairs li .a{color:var(--reject);text-decoration:line-through;text-decoration-thickness:1px}
+.pairs li .arrow{color:var(--muted);font-family:var(--f-mono)}
+.pairs li .b{font-weight:600}
+.pairs-head{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;padding:14px 22px 10px}
+.pairs-head span{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;font-weight:500}
+.pairs-head .a{color:var(--reject)} .pairs-head .b{color:var(--accent)}
+.filter{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:grid;gap:8px;align-content:start;box-shadow:var(--shadow)}
+.q .n{font-family:var(--f-display);font-size:1.8rem;font-weight:700;color:var(--accent);line-height:1}
+.q p{color:var(--muted);font-size:.93rem}
+
+.chain{display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.link{padding:18px;display:grid;gap:6px;position:relative;align-content:start}
+.link+.link{border-left:1px solid var(--line)}
+.link .k{font-family:var(--f-mono);font-size:.72rem;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.link .v{font-family:var(--f-display);font-size:2rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.link .d{font-size:.85rem;color:var(--muted)}
+.link.imp .k::after{content:" · impuesto";color:var(--accent)}
+.link.last{background:var(--accent-soft)}
+.link.last .v{color:var(--accent)}
+.calc{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}
+.field{display:grid;gap:5px}
+.field label{font-size:.8rem;font-weight:600;color:var(--muted)}
+input,select,textarea{font:inherit;font-size:.95rem;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:64px}
+.note{font-size:.82rem;color:var(--muted);margin-top:10px}
+.note b{color:var(--warn)}
+
+.anat{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.anat div{background:var(--surface);padding:16px 18px;display:grid;gap:4px;align-content:start}
+.anat .num{font-family:var(--f-mono);font-size:.72rem;color:var(--accent);font-weight:700}
+.anat b{font-size:.98rem}
+.anat p{font-size:.86rem;color:var(--muted)}
+.anat .ex{font-family:var(--f-mono);font-size:.76rem;color:var(--ink);background:var(--sunk);padding:4px 6px;border-radius:4px;margin-top:4px}
+
+.area-head{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:baseline;margin:8px 0 18px}
+.badge{font-family:var(--f-mono);font-size:.72rem;padding:3px 8px;border-radius:4px;font-weight:500;letter-spacing:.04em}
+.badge.imp{background:var(--grad);color:#fff}
+.badge.own{border:1px dashed var(--muted);color:var(--muted)}
+.ficha{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:18px;overflow:hidden;box-shadow:var(--shadow)}
+.ficha-top{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line)}
+.ficha-top .id{font-family:var(--f-display);font-size:1.6rem;font-weight:700;color:var(--accent);line-height:1}
+.ficha-top h3{font-size:1.25rem}
+.ficha-top .why{color:var(--muted);font-size:.92rem;margin-top:2px}
+.type{font-family:var(--f-mono);font-size:.72rem;padding:3px 8px;border-radius:4px;background:var(--sunk);color:var(--ink);white-space:nowrap}
+.formula{padding:14px 22px;background:var(--sunk);font-family:var(--f-mono);font-size:.9rem;border-bottom:1px solid var(--line);overflow-x:auto}
+.formula small{display:block;font-family:var(--f-body);color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;margin-bottom:2px}
+dl.grid{display:grid;grid-template-columns:repeat(3,1fr);margin:0}
+dl.grid>div{padding:14px 22px;border-bottom:1px solid var(--line);min-width:0}
+dl.grid>div:not(:nth-child(3n+1)){border-left:1px solid var(--line)}
+dt{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;margin-bottom:3px}
+dd{margin:0;font-size:.92rem}
+.cnt{display:grid;grid-template-columns:1fr 1fr}
+.cnt>div{padding:14px 22px;border-bottom:1px solid var(--line)}
+.cnt>div+div{border-left:1px solid var(--line)}
+.cnt ul{margin:4px 0 0;padding-left:18px;font-size:.9rem}
+.cnt .y dt{color:var(--ok)} .cnt .x dt{color:var(--bad)}
+.lights{display:grid;grid-template-columns:repeat(3,1fr)}
+.lights>div{padding:12px 22px;display:flex;gap:10px;align-items:baseline;font-size:.9rem;min-width:0}
+.lights>div+div{border-left:1px solid var(--line)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;transform:translateY(1px)}
+.g{background:var(--ok)} .y{background:var(--warn)} .r{background:var(--bad)}
+.action{padding:12px 22px;border-top:1px solid var(--line);font-size:.9rem;background:var(--reject-soft)}
+.action b{color:var(--reject)}
+
+.menu{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.opt{border:1px dashed var(--line);border-radius:10px;padding:14px 16px;background:var(--surface);display:grid;gap:4px;align-content:start}
+.opt b{font-size:.95rem}
+.opt p{font-size:.85rem;color:var(--muted)}
+.opt .mono{font-size:.76rem;color:var(--ink)}
+
+.compact{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.mini{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:8px;align-content:start;box-shadow:var(--shadow)}
+.mini .f{font-family:var(--f-mono);font-size:.78rem;background:var(--sunk);padding:6px 8px;border-radius:5px}
+.mini .row{display:flex;gap:8px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+.mini .row span{display:inline-flex;gap:5px;align-items:center}
+
+.cycle{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:6px;align-content:start;box-shadow:var(--shadow)}
+.step .when{font-family:var(--f-mono);font-size:.78rem;color:var(--accent);font-weight:500}
+.step p{font-size:.88rem;color:var(--muted)}
+.step.meet-step{background:var(--grad);color:#fff;border:none}
+.step.meet-step .when{color:rgba(255,255,255,.85)}
+.step.meet-step p{color:#fff;opacity:.9}
+.agenda{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px;box-shadow:var(--shadow)}
+.box ol,.box ul{margin:8px 0 0;padding-left:20px;display:grid;gap:6px;font-size:.93rem}
+
+/* entrega compartida */
+.formgrid{display:grid;grid-template-columns:1.25fr 1fr;gap:22px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:grid;gap:14px;min-width:0;box-shadow:var(--shadow)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.side{position:sticky;top:112px;display:grid;gap:14px}
+.meter{height:8px;background:var(--sunk);border-radius:4px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--grad);width:0;transition:width .25s}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:.88rem}
+.checks li{display:flex;gap:8px;align-items:flex-start}
+.checks li::before{content:"";width:10px;height:10px;border-radius:50%;margin-top:6px;flex:none;background:var(--line)}
+.checks li.ok::before{background:var(--ok)}
+.checks li.bad::before{background:var(--bad)}
+.checks li.bad{color:var(--bad)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:inherit;font-size:.9rem;font-weight:600;padding:10px 14px;border-radius:8px;border:none;background:var(--grad);color:#fff;cursor:pointer}
+.btn:hover{filter:brightness(1.07)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--accent);color:var(--accent);filter:none}
+.btn.danger{background:none;color:var(--bad);border:1px solid var(--reject-soft)}
+.btn.danger:hover{background:var(--reject-soft);filter:none}
+.btn.sm{padding:6px 10px;font-size:.82rem}
+.toast{font-size:.85rem;color:var(--ok);min-height:1.2em}
+
+/* board de indicadores registrados */
+.persona-blk{margin-bottom:22px}
+.persona-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 2px 12px}
+.persona-head .nm{font-family:var(--f-display);font-size:1.3rem;font-weight:700}
+.persona-head .cnt-badge{font-family:var(--f-mono);font-size:.78rem;padding:3px 10px;border-radius:999px;background:var(--sunk);color:var(--muted);font-weight:500}
+.persona-head .cnt-badge.ok{background:var(--accent-soft);color:var(--accent)}
+.reg{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:14px 16px;margin-bottom:10px;box-shadow:var(--shadow)}
+.reg-top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;justify-content:space-between}
+.reg-top .nom{font-weight:600;font-size:1.02rem}
+.reg-top .tp{font-family:var(--f-mono);font-size:.7rem;padding:2px 7px;border-radius:4px;background:var(--sunk);color:var(--muted)}
+.reg .ask{font-size:.9rem;color:var(--muted);margin-top:3px}
+.reg .frm{font-family:var(--f-mono);font-size:.82rem;background:var(--sunk);padding:6px 9px;border-radius:6px;margin-top:8px;overflow-x:auto}
+.reg .sem{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:.82rem;color:var(--muted)}
+.reg .sem span{display:inline-flex;gap:5px;align-items:center}
+.reg-acts{display:flex;gap:8px;margin-top:10px}
+.empty{color:var(--muted);font-size:.95rem;padding:18px;border:1px dashed var(--line);border-radius:10px;text-align:center}
+
+.syncline{display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--muted);margin:0 2px 16px}
+.syncdot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+.syncline.live .syncdot{background:var(--ok)}
+
+footer{padding-block:32px 48px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line)}
+
+/* login gate */
+#gate{position:fixed;inset:0;z-index:9999;background:var(--grad);display:flex;align-items:center;justify-content:center;padding:20px}
+#gate .card{background:var(--surface);border-radius:16px;box-shadow:0 24px 80px rgba(0,0,0,.3);width:100%;max-width:360px;padding:28px;display:grid;gap:14px;text-align:center}
+#gate img{height:34px;width:auto;margin:0 auto 4px}
+#gate h2{font-size:1.3rem}
+#gate p.sub{font-size:.9rem;color:var(--muted)}
+#gate input{text-align:left}
+#gate .err{color:var(--bad);font-size:.85rem;min-height:1em}
+html.authed #gate{display:none}
+
+@media (max-width:860px){
+  .hero-grid,.formgrid,.agenda{grid-template-columns:1fr}
+  .chain,.calc,.cycle{grid-template-columns:1fr 1fr}
+  .link:nth-child(3){border-left:0}
+  .link:nth-child(n+3){border-top:1px solid var(--line)}
+  .anat,.menu,.compact{grid-template-columns:1fr 1fr}
+  dl.grid{grid-template-columns:1fr 1fr}
+  dl.grid>div:not(:nth-child(3n+1)){border-left:0}
+  dl.grid>div:nth-child(2n){border-left:1px solid var(--line)}
+  .side{position:static}
+}
+@media (max-width:600px){
+  .versus,.filter,.anat,.menu,.compact,.cnt,.lights,.cycle,.two{grid-template-columns:1fr}
+  .versus .col+.col,.cnt>div+div,.lights>div+div{border-left:0;border-top:1px solid var(--line)}
+  .pairs li,.pairs-head{grid-template-columns:1fr;gap:2px}
+  .pairs li .arrow,.pairs-head .arrow{display:none}
+  dl.grid{grid-template-columns:1fr}
+  dl.grid>div:nth-child(2n){border-left:0}
+  .ficha-top{grid-template-columns:auto 1fr}
+  .ficha-top .type{grid-column:1/-1;justify-self:start}
+  .three{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ░░ LOGIN ░░ -->
+<div id="gate">
+  <form class="card" id="gateForm" autocomplete="off">
+    <img src="assets/Avalluo Logo (1).png" alt="avalluo">
+    <h2>Acceso privado</h2>
+    <p class="sub">Área interna de socios de avalluo.</p>
+    <input id="gateUser" placeholder="Usuario" autocomplete="username">
+    <input id="gatePass" type="password" placeholder="Contraseña" autocomplete="current-password">
+    <button class="btn" type="submit">Entrar</button>
+    <p class="err" id="gateErr"></p>
+  </form>
+</div>
+
+<div class="brandbar">
+  <div class="wrap">
+    <div class="b"><img src="assets/Avalluo Logo (1).png" alt="avalluo"><span class="bt">Sistema de indicadores</span></div>
+    <div class="links">
+      <a href="/socios">Acuerdos</a>
+      <a href="/indicadores" class="on">Indicadores</a>
+    </div>
+  </div>
+</div>
+
+<nav class="top" aria-label="Secciones">
+  <div class="wrap">
+    <a href="#regla">La regla</a>
+    <a href="#cadena">Cadena del ingreso</a>
+    <a href="#anatomia">Anatomía</a>
+    <a href="#comercial">Comercial</a>
+    <a href="#otras">Operación y técnica</a>
+    <a href="#ritmo">Ritmo</a>
+    <a href="#entrega">Nuestros indicadores</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Avalúos de negocios en marcha · Sistema de indicadores</p>
+    <div class="hero-grid">
+      <div>
+        <h1><span class="strike">Esfuerzo.</span><br>Impacto.</h1>
+        <p class="lead" style="margin-top:18px">Cada responsable entrega los indicadores que demuestran que su trabajo hace crecer la empresa. No medimos lo que hacemos. Medimos lo que cambia gracias a lo que hacemos. Anexo a los <a href="/socios" style="color:var(--accent)">Acuerdos de Socios</a>.</p>
+      </div>
+      <div class="meet">
+        <span class="eyebrow">Junta de indicadores</span>
+        <p><b>Primer y tercer martes de cada mes.</b> 45 minutos. Solo se presentan datos que estén en el sistema.</p>
+        <div class="dates" id="nextDates" aria-label="Próximas juntas"></div>
+        <div class="lightbar" aria-hidden="true"><span class="g" style="background:var(--ok)"></span><span class="y" style="background:var(--warn)"></span><span class="r" style="background:var(--bad)"></span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="regla">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">01 · La regla</p>
+      <h2>Una tarea no es un indicador</h2>
+      <p class="lead">Si el número puede subir sin que la empresa venda más, entregue más rápido o corra menos riesgo, es una tarea. Las tareas se gestionan en la agenda, no en esta junta.</p>
+    </div>
+    <div class="versus">
+      <div class="col no"><span class="tag">Se rechaza</span><p>Mide esfuerzo. Depende solo de quien lo reporta y se puede inflar sin mover el negocio.</p></div>
+      <div class="col si"><span class="tag">Se acepta</span><p>Mide un cambio en ingresos, capacidad o riesgo. Lo confirma un sistema o un tercero.</p></div>
+    </div>
+    <div class="versus" style="margin-top:-1px;border-top-left-radius:0;border-top-right-radius:0;display:block">
+      <div class="pairs-head"><span class="a">Actividad</span><span class="arrow"></span><span class="b">Resultado que sí medimos</span></div>
+      <ul class="pairs">
+        <li><span class="a">Publicaciones por semana</span><span class="arrow">→</span><span class="b">Oportunidades calificadas que llegaron por contenido</span></li>
+        <li><span class="a">Llamadas hechas</span><span class="arrow">→</span><span class="b">Contratos firmados con anticipo cobrado</span></li>
+        <li><span class="a">Reuniones con notarios</span><span class="arrow">→</span><span class="b">Notarios que refirieron un caso en los últimos 90 días</span></li>
+        <li><span class="a">Cotizaciones enviadas</span><span class="arrow">→</span><span class="b">Tasa de conversión de oportunidad calificada a contrato</span></li>
+        <li><span class="a">Módulos desarrollados</span><span class="arrow">→</span><span class="b">Horas-persona por avalúo</span></li>
+        <li><span class="a">Avalúos revisados</span><span class="arrow">→</span><span class="b">Avalúos entregados sin observaciones externas</span></li>
+      </ul>
+    </div>
+    <div class="filter">
+      <div class="q"><span class="n">¿1?</span><b>¿Mueve dinero, capacidad o riesgo?</b><p>Si sube, ¿la empresa vende más, entrega más con lo mismo o se expone menos? Si la respuesta es "indirectamente", no pasa.</p></div>
+      <div class="q"><span class="n">¿2?</span><b>¿Se puede maquillar?</b><p>Si quien lo reporta puede subirlo sin que nada cambie afuera, no pasa. El dato debe salir del CRM, del banco o de un tercero.</p></div>
+      <div class="q"><span class="n">¿3?</span><b>¿Cambia una decisión?</b><p>Si está en rojo, ¿qué haríamos distinto el martes? Si nadie sabría qué hacer, no es un indicador.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="cadena">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">02 · Cadena del ingreso</p>
+      <h2>Las ventas se construyen hacia atrás</h2>
+      <p class="lead">El ingreso llega al final. Si esperamos a verlo, ya es tarde. Por eso medimos los eslabones que lo anticipan. Cambia los valores para ver cuánta actividad comercial exige la meta.</p>
+    </div>
+    <div class="chain" aria-live="polite">
+      <div class="link imp"><span class="k">Socios de canal activos</span><span class="v mono" id="oSocios">—</span><span class="d">corredores, notarios y contadores que refieren al mes</span></div>
+      <div class="link imp"><span class="k">Oportunidades calificadas</span><span class="v mono" id="oOpps">—</span><span class="d" id="oOppsQ">por mes</span></div>
+      <div class="link"><span class="k">Contratos firmados</span><span class="v mono" id="oContr">—</span><span class="d">por mes, con anticipo cobrado</span></div>
+      <div class="link imp last"><span class="k">Ingreso nuevo</span><span class="v mono" id="oIng">—</span><span class="d">meta mensual sin IVA</span></div>
+    </div>
+    <div class="calc">
+      <div class="field"><label for="cMeta">Meta de ingreso mensual (MXN)</label><input id="cMeta" type="number" min="0" step="10000" value="300000"></div>
+      <div class="field"><label for="cTicket">Ticket promedio por avalúo (MXN)</label><input id="cTicket" type="number" min="1" step="1000" value="45000"></div>
+      <div class="field"><label for="cConv">Conversión calificada → contrato (%)</label><input id="cConv" type="number" min="1" max="100" step="1" value="25"></div>
+      <div class="field"><label for="cRef">Oportunidades por socio activo al mes</label><input id="cRef" type="number" min="0.1" step="0.1" value="1"></div>
+    </div>
+    <p class="note"><b>Valores de ejemplo.</b> Se reemplazan en la primera junta con la línea base real de los últimos 90 días. La meta de ingreso de arranque es el punto de equilibrio mensual más 30%.</p>
+  </div>
+</section>
+
+<section id="anatomia">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">03 · Anatomía de un indicador</p>
+      <h2>12 campos. Ninguno queda al aire.</h2>
+      <p class="lead">Un indicador sin alguno de estos campos no se presenta en la junta. El formulario al final de esta página valida cada uno.</p>
+    </div>
+    <div class="anat">
+      <div><span class="num">01</span><b>Nombre</b><p>Corto, sin siglas internas.</p><span class="ex">Ingreso nuevo cobrado</span></div>
+      <div><span class="num">02</span><b>Qué responde</b><p>La pregunta de negocio que contesta y qué mueve: dinero, capacidad o riesgo.</p><span class="ex">¿Estamos vendiendo lo suficiente?</span></div>
+      <div><span class="num">03</span><b>Tipo</b><p>Resultado (lo que ya pasó) o anticipado (lo que predice). Cada quien entrega al menos uno anticipado.</p><span class="ex">Anticipado</span></div>
+      <div><span class="num">04</span><b>Fórmula exacta</b><p>Numerador, denominador y unidad. Más qué cuenta y qué no cuenta.</p><span class="ex">Contratos ÷ oportunidades calificadas</span></div>
+      <div><span class="num">05</span><b>Fuente del dato</b><p>El sistema de donde sale. Si no está en el sistema, no existió.</p><span class="ex">CRM · etapa "Ganado"</span></div>
+      <div><span class="num">06</span><b>Quién captura</b><p>Quién registra el dato y en qué plazo.</p><span class="ex">Comercial, ≤24 h</span></div>
+      <div><span class="num">07</span><b>Frecuencia</b><p>Cada cuánto se corta el dato y cada cuánto se revisa.</p><span class="ex">Corte semanal · revisión quincenal</span></div>
+      <div><span class="num">08</span><b>Línea base</b><p>El valor real de hoy, promedio de los últimos 90 días. Sin datos: 4 semanas de medición sin meta.</p><span class="ex">2 contratos/mes (ago–oct)</span></div>
+      <div><span class="num">09</span><b>Meta con fecha</b><p>Un número y un día. Meta a 90 días y meta a 12 meses.</p><span class="ex">8 contratos/mes al 31 ene 2027</span></div>
+      <div><span class="num">10</span><b>Semáforo</b><p>Umbrales numéricos para verde, amarillo y rojo. Nada de "bien" o "regular".</p><span class="ex">≥100% · 80–99% · &lt;80%</span></div>
+      <div><span class="num">11</span><b>Contrapeso</b><p>Qué vigilamos para que mejorar este número no rompa otro.</p><span class="ex">Descuento promedio ≤10%</span></div>
+      <div><span class="num">12</span><b>Acción en rojo</b><p>Qué pasa automáticamente si está en rojo dos periodos seguidos.</p><span class="ex">Plan de 15 días con casos por nombre</span></div>
+    </div>
+    <p class="note">Cada indicador tiene un solo dueño. Si dos personas son responsables, nadie lo es.</p>
+  </div>
+</section>
+
+<section id="comercial">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">04 · Comercialización, ventas y marketing</p>
+      <h2>Tres indicadores impuestos, tres propuestos</h2>
+      <p class="lead">Hoy el cuello de botella de la empresa es comercial. La parte técnica y la legal están resueltas; lo que falta es que entren casos. Por eso dirección fija tres indicadores que no se negocian, y el responsable propone tres más que pasen el filtro.</p>
+    </div>
+    <div class="area-head"><span class="badge imp">IMPUESTO POR DIRECCIÓN</span><span class="note" style="margin:0">Se miden desde la próxima junta.</span></div>
+    <article class="ficha">
+      <div class="ficha-top"><span class="id">C1</span><div><h3>Ingreso nuevo cobrado</h3><p class="why">¿Estamos vendiendo lo suficiente para crecer? Es el único número que no se puede maquillar.</p></div><span class="type">RESULTADO · MXN</span></div>
+      <div class="formula"><small>Fórmula</small>Σ valor sin IVA de contratos firmados en el periodo con anticipo depositado en banco</div>
+      <div class="cnt">
+        <div class="y"><dt>Cuenta</dt><ul><li>Contrato firmado y anticipo en la cuenta bancaria</li><li>Clientes nuevos y recurrentes (se reportan por separado)</li></ul></div>
+        <div class="x"><dt>No cuenta</dt><ul><li>Cotizaciones, "ya dijo que sí", acuerdos verbales</li><li>Contratos sin anticipo · IVA</li></ul></div>
+      </div>
+      <dl class="grid">
+        <div><dt>Fuente</dt><dd>CRM, etapa "Ganado", conciliado contra estado de cuenta bancario</dd></div>
+        <div><dt>Captura</dt><dd>Comercial registra el mismo día; operación concilia cada viernes</dd></div>
+        <div><dt>Frecuencia</dt><dd>Corte semanal (viernes 23:59) · acumulado mensual · revisión quincenal</dd></div>
+        <div><dt>Línea base</dt><dd>Promedio mensual de ago, sep y oct 2026</dd></div>
+        <div><dt>Meta</dt><dd>Arranque: punto de equilibrio + 30%. Meta a 12 meses: se fija en la primera junta</dd></div>
+        <div><dt>Contrapeso</dt><dd>Descuento promedio otorgado ≤10% del precio de lista</dd></div>
+      </dl>
+      <div class="lights">
+        <div><span class="dot g"></span><span><b>Verde</b> ≥100% de la meta acumulada a la fecha</span></div>
+        <div><span class="dot y"></span><span><b>Amarillo</b> 80–99%</span></div>
+        <div><span class="dot r"></span><span><b>Rojo</b> &lt;80%</span></div>
+      </div>
+      <div class="action"><b>Rojo 2 periodos:</b> revisión del embudo etapa por etapa y plan de 15 días con oportunidades específicas, por nombre y fecha de cierre.</div>
+    </article>
+    <article class="ficha">
+      <div class="ficha-top"><span class="id">C2</span><div><h3>Oportunidades calificadas nuevas</h3><p class="why">¿Está entrando suficiente demanda real? Predice el ingreso de los próximos 30 a 60 días.</p></div><span class="type">ANTICIPADO · #</span></div>
+      <div class="formula"><small>Fórmula</small># oportunidades nuevas en el periodo que cumplen los 4 criterios de calificación</div>
+      <div class="cnt">
+        <div class="y"><dt>Cuenta si cumple los 4</dt><ul><li>Motivo real de avalúo: venta, sucesión, fusión, crédito, fiscal o litigio</li><li>Conversación con quien decide o paga</li><li>Negocio en marcha identificado</li><li>Fecha estimada de decisión ≤90 días</li></ul></div>
+        <div class="x"><dt>No cuenta</dt><ul><li>Likes, seguidores, visitas al sitio</li><li>Formularios sin conversación</li><li>Contactos de networking sin necesidad concreta</li><li>Cotizaciones a curiosos</li></ul></div>
+      </div>
+      <dl class="grid">
+        <div><dt>Fuente</dt><dd>CRM, etapa "Calificada" con los 4 campos llenos</dd></div>
+        <div><dt>Captura</dt><dd>Comercial, máximo 24 h después de la conversación</dd></div>
+        <div><dt>Frecuencia</dt><dd>Corte semanal · revisión quincenal</dd></div>
+        <div><dt>Línea base</dt><dd>Oportunidades que habrían calificado en los últimos 90 días</dd></div>
+        <div><dt>Meta</dt><dd>Se calcula hacia atrás: (meta de ingreso ÷ ticket) ÷ conversión. Ver cadena del ingreso</dd></div>
+        <div><dt>Contrapeso</dt><dd>Si la conversión baja de 15%, se está calificando mal</dd></div>
+      </dl>
+      <div class="lights">
+        <div><span class="dot g"></span><span><b>Verde</b> ≥100% de la cuota quincenal</span></div>
+        <div><span class="dot y"></span><span><b>Amarillo</b> 70–99%</span></div>
+        <div><span class="dot r"></span><span><b>Rojo</b> &lt;70%</span></div>
+      </div>
+      <div class="action"><b>Rojo 2 periodos:</b> revisión de fuentes de prospectos y reasignación de tiempo y presupuesto a la fuente que más califica.</div>
+    </article>
+    <article class="ficha">
+      <div class="ficha-top"><span class="id">C3</span><div><h3>Socios de canal activos</h3><p class="why">¿Nuestra red de corredores, notarios y contadores produce casos? Una red grande e inactiva vale cero.</p></div><span class="type">ANTICIPADO · #</span></div>
+      <div class="formula"><small>Fórmula</small># socios que refirieron ≥1 oportunidad calificada en los últimos 90 días (ventana móvil)</div>
+      <div class="cnt">
+        <div class="y"><dt>Cuenta</dt><ul><li>Socio registrado en el catálogo de canal del CRM</li><li>Oportunidad con el campo "Referido por" lleno</li></ul></div>
+        <div class="x"><dt>No cuenta</dt><ul><li>Socios con convenio firmado pero sin referidos</li><li>Referidos que no califican</li></ul></div>
+      </div>
+      <dl class="grid">
+        <div><dt>Fuente</dt><dd>CRM: catálogo de socios + campo obligatorio "Referido por"</dd></div>
+        <div><dt>Captura</dt><dd>Comercial, al crear la oportunidad</dd></div>
+        <div><dt>Frecuencia</dt><dd>Cálculo semanal · revisión quincenal</dd></div>
+        <div><dt>Línea base</dt><dd>Socios que refirieron algo entre ago y oct 2026</dd></div>
+        <div><dt>Meta</dt><dd>+3 socios activos netos por mes durante 6 meses</dd></div>
+        <div><dt>Contrapeso</dt><dd>Ningún socio aporta más del 30% del ingreso del trimestre</dd></div>
+      </dl>
+      <div class="lights">
+        <div><span class="dot g"></span><span><b>Verde</b> +3 o más contra el mes anterior</span></div>
+        <div><span class="dot y"></span><span><b>Amarillo</b> +1 o +2</span></div>
+        <div><span class="dot r"></span><span><b>Rojo</b> sin cambio o baja</span></div>
+      </div>
+      <div class="action"><b>Rojo 2 periodos:</b> revisión uno a uno de los 10 socios con mayor potencial y propuesta de incentivo o capacitación.</div>
+    </article>
+    <div class="area-head" style="margin-top:34px"><span class="badge own">PROPUESTOS POR EL RESPONSABLE</span><span class="note" style="margin:0">Elige 3. Pueden ser de esta lista o propios, siempre que pasen el filtro de las 3 preguntas.</span></div>
+    <div class="menu">
+      <div class="opt"><b>Conversión calificada → contrato</b><p>Separa un problema de generación de uno de cierre.</p><span class="mono">contratos ÷ calificadas · %</span></div>
+      <div class="opt"><b>Tiempo de primera respuesta</b><p>El prospecto de avalúo suele cotizar con 2 o 3 firmas. Gana el primero que responde bien.</p><span class="mono">mediana de horas hábiles</span></div>
+      <div class="opt"><b>Ciclo de venta</b><p>Días desde que califica hasta que firma. Dice cuánto tarda en llegar el dinero.</p><span class="mono">mediana de días</span></div>
+      <div class="opt"><b>Costo de adquisición por cliente</b><p>Cuánto cuesta en marketing y comisiones conseguir un contrato.</p><span class="mono">gasto comercial ÷ contratos nuevos</span></div>
+      <div class="opt"><b>Ticket promedio</b><p>Vender avalúos más complejos o paquetes sube el ingreso sin más casos.</p><span class="mono">ingreso ÷ contratos · MXN</span></div>
+      <div class="opt"><b>Ingreso por canal referido</b><p>Qué parte del ingreso viene de la red y no de prospección directa.</p><span class="mono">ingreso referido ÷ ingreso total · %</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="otras">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">05 · Las otras dos áreas</p>
+      <h2>Operación entrega rápido. Técnica entrega sólido.</h2>
+      <p class="lead">Mismas reglas, mismos 12 campos. Aquí, la versión corta.</p>
+    </div>
+    <div class="area-head"><h3>Tecnología y operación</h3><span class="badge imp">DEFINIDOS</span></div>
+    <div class="compact">
+      <div class="mini"><b>Tiempo de ciclo de entrega</b><span class="f">días hábiles: firma/pago → entrega final · mediana</span><p class="note" style="margin:0">Fuente: sistema de expedientes. Contrapeso: retrabajo.</p><div class="row"><span><i class="dot g"></i>≤10</span><span><i class="dot y"></i>11–15</span><span><i class="dot r"></i>&gt;15</span></div></div>
+      <div class="mini"><b>Horas-persona por avalúo</b><span class="f">horas registradas ÷ avalúos entregados</span><p class="note" style="margin:0">Fuente: registro de tiempos. Meta: −30% vs. línea base en 6 meses.</p><div class="row"><span><i class="dot g"></i>≤ meta</span><span><i class="dot y"></i>+1–15%</span><span><i class="dot r"></i>&gt;+15%</span></div></div>
+      <div class="mini"><b>Entrega correcta a la primera</b><span class="f">entregados sin correcciones ÷ entregados · %</span><p class="note" style="margin:0">Solo errores de proceso. El criterio técnico lo mide su área.</p><div class="row"><span><i class="dot g"></i>≥90%</span><span><i class="dot y"></i>80–89%</span><span><i class="dot r"></i>&lt;80%</span></div></div>
+    </div>
+    <div class="area-head" style="margin-top:30px"><h3>Técnica y legal</h3><span class="badge own">PROPONE 3</span></div>
+    <div class="compact">
+      <div class="mini"><b>Ejemplo · Observaciones externas</b><span class="f">avalúos con observaciones de notario, SAT, banco o contraparte ÷ entregados</span><p class="note" style="margin:0">Mide qué tan defendible es el trabajo.</p></div>
+      <div class="mini"><b>Ejemplo · Tiempo de revisión técnica</b><span class="f">días hábiles en revisión · mediana</span><p class="note" style="margin:0">Es parte del ciclo total; si se atora aquí, se atora la entrega.</p></div>
+      <div class="mini"><b>Ejemplo · Valor sostenido</b><span class="f">avalúos cuyo valor se sostuvo en negociación o auditoría ÷ cuestionados</span><p class="note" style="margin:0">El argumento comercial más fuerte de la firma.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="ritmo">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">06 · Ritmo</p>
+      <h2>Un ciclo de dos semanas</h2>
+      <p class="lead">El dato se corta cada semana y se revisa cada quincena. Así la junta discute números cerrados, no impresiones.</p>
+    </div>
+    <div class="cycle">
+      <div class="step"><span class="when">Todos los días</span><b>Captura</b><p>Cada movimiento comercial y operativo entra al sistema en menos de 24 h.</p></div>
+      <div class="step"><span class="when">Viernes 23:59</span><b>Corte</b><p>Lo que no esté capturado no cuenta para la semana.</p></div>
+      <div class="step"><span class="when">Lunes 18:00</span><b>Tablero</b><p>Operación concilia contra banco y publica semáforos.</p></div>
+      <div class="step meet-step"><span class="when">1er y 3er martes</span><b>Junta</b><p>45 minutos. Semáforos, rojos y compromisos.</p></div>
+    </div>
+    <div class="agenda">
+      <div class="box"><h3>Orden de la junta</h3><ol><li><b>5 min</b> · Semáforos de todos, sin discusión</li><li><b>30 min</b> · Solo rojos y amarillos: causa y decisión</li><li><b>10 min</b> · Compromisos con responsable y fecha</li></ol></div>
+      <div class="box"><h3>Reglas</h3><ul><li>Si no está en el sistema, no existió.</li><li>Nadie presenta actividad. Se presenta el número y lo que se va a hacer.</li><li>Rojo dos periodos seguidos activa la acción definida en la ficha.</li><li>Las metas se revisan cada trimestre, no en la junta.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="entrega">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">07 · Nuestros indicadores</p>
+      <h2>Al menos 3 indicadores por persona</h2>
+      <p class="lead">Llena una ficha a la vez. El panel te dice qué falta y si tu indicador parece actividad. Al guardar, queda registrado y los tres socios lo ven aquí mismo, en vivo.</p>
+    </div>
+
+    <div class="syncline" id="syncline"><span class="syncdot"></span><span id="syncmsg">Conectando…</span></div>
+
+    <div class="formgrid">
+      <form class="panel" id="kpiForm" autocomplete="off">
+        <div class="two">
+          <div class="field"><label for="fPersona">Responsable</label><input id="fPersona" placeholder="Nombre y apellido"></div>
+          <div class="field"><label for="fArea">Área</label><select id="fArea"><option>Comercialización, ventas y marketing</option><option>Técnica y legal</option><option>Tecnología y operación</option></select></div>
+        </div>
+        <div class="field"><label for="fNombre">01 · Nombre</label><input id="fNombre" placeholder="Ej. Tiempo de primera respuesta"></div>
+        <div class="field"><label for="fPregunta">02 · Qué pregunta de negocio responde y qué mueve</label><textarea id="fPregunta" placeholder="Ej. ¿Respondemos antes que la competencia? Mueve ingreso: el primero en responder gana más cierres."></textarea></div>
+        <div class="field"><label for="fTipo">03 · Tipo</label><select id="fTipo"><option value="">Selecciona</option><option>Resultado</option><option>Anticipado</option></select></div>
+        <div class="field"><label for="fFormula">04 · Fórmula exacta y unidad</label><input id="fFormula" placeholder="Ej. mediana de horas hábiles entre entrada del prospecto y primera respuesta"></div>
+        <div class="two">
+          <div class="field"><label for="fCuenta">Qué cuenta</label><textarea id="fCuenta"></textarea></div>
+          <div class="field"><label for="fNoCuenta">Qué no cuenta</label><textarea id="fNoCuenta"></textarea></div>
+        </div>
+        <div class="two">
+          <div class="field"><label for="fFuente">05 · Fuente (sistema)</label><input id="fFuente" placeholder="Ej. CRM, campo fecha de primer contacto"></div>
+          <div class="field"><label for="fCaptura">06 · Quién captura y en qué plazo</label><input id="fCaptura" placeholder="Ej. Comercial, ≤24 h"></div>
+        </div>
+        <div class="two">
+          <div class="field"><label for="fFrecuencia">07 · Frecuencia de corte y revisión</label><input id="fFrecuencia" value="Corte semanal · revisión quincenal"></div>
+          <div class="field"><label for="fBase">08 · Línea base (valor y periodo)</label><input id="fBase" placeholder="Ej. 31 h, promedio ago–oct 2026"></div>
+        </div>
+        <div class="two">
+          <div class="field"><label for="fMeta90">09 · Meta a 90 días</label><input id="fMeta90" placeholder="Ej. 4 h al 31 ene 2027"></div>
+          <div class="field"><label for="fMeta12">Meta a 12 meses</label><input id="fMeta12" placeholder="Ej. 1 h al 31 oct 2027"></div>
+        </div>
+        <div class="field"><label>10 · Semáforo (umbrales numéricos)</label>
+          <div class="three">
+            <input id="fVerde" aria-label="Verde" placeholder="Verde: ≤ 4 h">
+            <input id="fAmarillo" aria-label="Amarillo" placeholder="Amarillo: 4–8 h">
+            <input id="fRojo" aria-label="Rojo" placeholder="Rojo: > 8 h">
+          </div>
+        </div>
+        <div class="field"><label for="fContrapeso">11 · Contrapeso</label><input id="fContrapeso" placeholder="Ej. Conversión no baja de 15%"></div>
+        <div class="field"><label for="fAccion">12 · Acción si está en rojo dos periodos</label><textarea id="fAccion" placeholder="Ej. Se asigna guardia de respuesta y se revisan los casos perdidos uno a uno."></textarea></div>
+      </form>
+
+      <aside class="side">
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b>Revisión de la ficha</b><span class="mono" id="pct">0%</span></div>
+          <div class="meter"><i id="bar"></i></div>
+          <ul class="checks" id="checks"></ul>
+        </div>
+        <div class="panel">
+          <b id="saveTitle">Guardar indicador</b>
+          <p class="note" style="margin:0">Se guarda para los tres socios. Puedes editarlo o borrarlo después.</p>
+          <div class="btns">
+            <button class="btn" type="button" id="saveBtn">Guardar indicador</button>
+            <button class="btn ghost" type="button" id="exBtn">Cargar ejemplo</button>
+            <button class="btn ghost" type="button" id="clrBtn">Limpiar</button>
+          </div>
+          <p class="toast" id="toast" role="status"></p>
+        </div>
+      </aside>
+    </div>
+
+    <div style="margin-top:36px">
+      <div class="area-head"><h3>Indicadores registrados</h3><span class="badge own" id="totalBadge">0 en total</span></div>
+      <div id="board"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">Sistema de indicadores · Avalúos de negocios en marcha · Anexo a los Acuerdos de Socios. Las cifras de la cadena del ingreso son de ejemplo hasta fijar la línea base.</div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// ─── CONFIGURACIÓN ──────────────────────────────────────────────
+const SUPABASE_URL = "https://mlkyjoxsifaunjbpsifu.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1sa3lqb3hzaWZhdW5qYnBzaWZ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ3ODQ2OTksImV4cCI6MjA5MDM2MDY5OX0.mJeGcYMcEMpZ1mqrITU8xxzalu0NCbbCIvzmPkMx9tE";
+// Login (contraseña simple compartida). Cambia estos dos valores.
+const GATE_USER = "atencion@avalluo.com";
+const GATE_PASS = "123456";
+// ────────────────────────────────────────────────────────────────
+
+// ░░ LOGIN GATE ░░
+(function(){
+  const K="avll_gate_ok"; let ok=false;
+  try{ ok = localStorage.getItem(K)==="1"; }catch(e){}
+  const gate=document.getElementById('gate');
+  if(ok){ gate.remove(); document.documentElement.style.overflow=''; return; }
+  document.documentElement.style.overflow='hidden';
+  document.getElementById('gateForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    const u=document.getElementById('gateUser').value.trim();
+    const p=document.getElementById('gatePass').value;
+    if(u===GATE_USER && p===GATE_PASS){
+      try{ localStorage.setItem(K,"1"); }catch(e){}
+      document.documentElement.style.overflow=''; gate.remove();
+    }else{
+      document.getElementById('gateErr').textContent='Usuario o contraseña incorrectos';
+    }
+  });
+})();
+
+// ░░ Próximas juntas + calculadora (estático) ░░
+(function(){
+  function tuesdays(y,m){const out=[];const d=new Date(y,m,1);while(d.getMonth()===m){if(d.getDay()===2)out.push(new Date(d));d.setDate(d.getDate()+1)}return [out[0],out[2]]}
+  const today=new Date();today.setHours(0,0,0,0);let list=[];
+  for(let i=0;i<3&&list.length<3;i++){const base=new Date(today.getFullYear(),today.getMonth()+i,1);const t=tuesdays(base.getFullYear(),base.getMonth());t.forEach(d=>{if(d&&d>=today&&list.length<3)list.push(d)})}
+  const fmt=new Intl.DateTimeFormat('es-MX',{weekday:'short',day:'numeric',month:'short'});
+  const nd=document.getElementById('nextDates'); if(nd) nd.innerHTML=list.map(d=>'<span class="chip">'+fmt.format(d)+'</span>').join('');
+
+  const money=new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:0});
+  const ids=['cMeta','cTicket','cConv','cRef'];
+  function calc(){
+    const meta=+cMeta.value||0,t=+cTicket.value||1,conv=(+cConv.value||1)/100,ref=+cRef.value||1;
+    const contr=Math.ceil(meta/t),opps=Math.ceil(contr/conv),soc=Math.ceil(opps/ref);
+    oIng.textContent=money.format(meta);oContr.textContent=contr;oOpps.textContent=opps;oSocios.textContent=soc;
+    oOppsQ.textContent='por mes · '+Math.ceil(opps/2)+' por quincena';
+  }
+  ids.forEach(id=>document.getElementById(id).addEventListener('input',calc));calc();
+})();
+
+// ░░ Indicadores compartidos (Supabase) ░░
+(function(){
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const F=['fNombre','fPregunta','fTipo','fFormula','fCuenta','fNoCuenta','fFuente','fCaptura','fFrecuencia','fBase','fMeta90','fMeta12','fVerde','fAmarillo','fRojo','fContrapeso','fAccion'];
+  // mapa campo del form -> columna en la base
+  const COL={fNombre:'nombre',fPregunta:'pregunta',fTipo:'tipo',fFormula:'formula',fCuenta:'cuenta',fNoCuenta:'no_cuenta',fFuente:'fuente',fCaptura:'captura',fFrecuencia:'frecuencia',fBase:'base',fMeta90:'meta90',fMeta12:'meta12',fVerde:'verde',fAmarillo:'amarillo',fRojo:'rojo',fContrapeso:'contrapeso',fAccion:'accion'};
+  let rows=[]; let editingId=null;
+
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  function toast(m){$('toast').textContent=m;}
+
+  // ---- validación (igual que el artefacto) ----
+  const ACT=/\b(publicaci|posts?\b|llamadas|reuniones|visitas|correos|mails?\b|m[oó]dulos|tareas|cotizaciones enviadas|seguidores|likes|impresiones|horas trabajadas|eventos asistidos)/i;
+  const hasNum=s=>/\d/.test(s||'');
+  const hasDate=s=>/(\d{1,2}\s*(de\s*)?(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic))|(\b20\d\d\b)|(\d{1,2}\/\d{1,2})/i.test(s||'');
+  function review(){
+    const v=k=>($(k).value||'').trim();
+    const c=[
+      ['Nombre escrito',!!v('fNombre')],
+      ['No parece actividad',v('fNombre')&&!ACT.test(v('fNombre')+' '+v('fFormula')),'Parece actividad: reescríbelo como el resultado que produce'],
+      ['Dice qué pregunta de negocio responde',v('fPregunta').length>15],
+      ['Tipo definido',!!v('fTipo')],
+      ['Fórmula con unidad',v('fFormula').length>10],
+      ['Qué cuenta y qué no cuenta',!!v('fCuenta')&&!!v('fNoCuenta')],
+      ['Fuente en un sistema',!!v('fFuente')&&!/whats|excel personal|memoria|libreta/i.test(v('fFuente')),'La fuente debe ser un sistema compartido, no un chat o una libreta'],
+      ['Quién captura y plazo',!!v('fCaptura')],
+      ['Frecuencia de corte y revisión',!!v('fFrecuencia')],
+      ['Línea base con número',hasNum(v('fBase'))],
+      ['Metas con número y fecha',hasNum(v('fMeta90'))&&hasDate(v('fMeta90'))&&hasNum(v('fMeta12')),'Cada meta lleva un número y una fecha'],
+      ['Semáforo con umbrales numéricos',hasNum(v('fVerde'))&&hasNum(v('fAmarillo'))&&hasNum(v('fRojo'))],
+      ['Contrapeso definido',!!v('fContrapeso')],
+      ['Acción en rojo definida',v('fAccion').length>10]
+    ];
+    const okN=c.filter(x=>x[1]).length,p=Math.round(okN/c.length*100);
+    $('pct').textContent=p+'%';$('bar').style.width=p+'%';
+    $('checks').innerHTML=c.map(x=>{const bad=!x[1]&&x[2]&&(x[0]!=='No parece actividad'||v('fNombre'));return '<li class="'+(x[1]?'ok':(bad?'bad':''))+'">'+(bad?x[2]:x[0])+'</li>'}).join('');
+  }
+  F.forEach(k=>$(k).addEventListener('input',review));
+  $('fTipo').addEventListener('change',review);
+
+  function clearForm(){editingId=null;F.forEach(k=>{$(k).value=(k==='fFrecuencia'?'Corte semanal · revisión quincenal':'')});$('saveBtn').textContent='Guardar indicador';$('saveTitle').textContent='Guardar indicador';review();}
+
+  // ---- guardar ----
+  $('saveBtn').addEventListener('click',async()=>{
+    const persona=$('fPersona').value.trim();
+    if(!persona){toast('Pon tu nombre en "Responsable".');$('fPersona').focus();return;}
+    if(!$('fNombre').value.trim()){toast('El indicador necesita al menos un nombre.');$('fNombre').focus();return;}
+    const rec={persona,area:$('fArea').value,actualizado_en:new Date().toISOString()};
+    F.forEach(k=>rec[COL[k]]=$(k).value.trim()||null);
+    $('saveBtn').disabled=true;
+    let error;
+    if(editingId){({error}=await sb.from('indicadores').update(rec).eq('id',editingId));}
+    else{({error}=await sb.from('indicadores').insert(rec));}
+    $('saveBtn').disabled=false;
+    if(error){toast('No se pudo guardar: '+error.message);return;}
+    toast(editingId?'Indicador actualizado.':'Indicador guardado.');
+    clearForm(); loadRows();
+  });
+  $('clrBtn').addEventListener('click',clearForm);
+  $('exBtn').addEventListener('click',()=>{
+    const ex={fNombre:'Tiempo de primera respuesta',fPregunta:'¿Respondemos antes que la competencia? Mueve ingreso: el prospecto de avalúo cotiza con 2 o 3 firmas.',fTipo:'Anticipado',fFormula:'Mediana de horas hábiles entre entrada del prospecto y primera respuesta con propuesta de llamada',fCuenta:'Prospectos registrados en CRM por cualquier canal',fNoCuenta:'Respuestas automáticas',fFuente:'CRM: fecha de entrada y fecha de primer contacto',fCaptura:'Comercial, al momento del contacto',fFrecuencia:'Corte semanal · revisión quincenal',fBase:'31 h, ago–oct 2026 (ejemplo)',fMeta90:'4 h al 31 ene 2027',fMeta12:'1 h al 31 oct 2027',fVerde:'≤ 4 h',fAmarillo:'4–8 h',fRojo:'> 8 h',fContrapeso:'Conversión calificada → contrato no baja de 15%',fAccion:'Guardia de respuesta por turnos y revisión uno a uno de los prospectos perdidos.'};
+    Object.keys(ex).forEach(k=>$(k).value=ex[k]);review();toast('Ejemplo cargado. Ajusta y guarda.');
+  });
+
+  // ---- board ----
+  function editRow(r){
+    editingId=r.id;
+    $('fPersona').value=r.persona||'';$('fArea').value=r.area||$('fArea').value;
+    F.forEach(k=>$(k).value=r[COL[k]]||'');
+    $('saveBtn').textContent='Actualizar indicador';$('saveTitle').textContent='Editando indicador';
+    review();window.scrollTo({top:$('kpiForm').getBoundingClientRect().top+window.scrollY-120,behavior:'smooth'});
+  }
+  async function delRow(id){
+    if(!confirm('¿Eliminar este indicador?'))return;
+    const{error}=await sb.from('indicadores').delete().eq('id',id);
+    if(error){toast('No se pudo eliminar.');return;}
+    if(editingId===id)clearForm(); loadRows();
+  }
+  function render(){
+    $('totalBadge').textContent=rows.length+' en total';
+    const board=$('board');
+    if(!rows.length){board.innerHTML='<div class="empty">Aún no hay indicadores. Llena la ficha de arriba y guarda el primero.</div>';return;}
+    const byP={};rows.forEach(r=>{(byP[r.persona]=byP[r.persona]||[]).push(r)});
+    board.innerHTML=Object.keys(byP).map(pn=>{
+      const list=byP[pn];const n=list.length;const okCls=n>=3?'ok':'';
+      return '<div class="persona-blk"><div class="persona-head"><span class="nm">'+esc(pn)+'</span>'+
+        '<span class="cnt-badge '+okCls+'">'+n+(n===1?' indicador':' indicadores')+(n>=3?' ✓':' · faltan '+(3-n))+'</span></div>'+
+        list.map(r=>{
+          const sem=[r.verde&&'<span><i class="dot g"></i>'+esc(r.verde)+'</span>',r.amarillo&&'<span><i class="dot y"></i>'+esc(r.amarillo)+'</span>',r.rojo&&'<span><i class="dot r"></i>'+esc(r.rojo)+'</span>'].filter(Boolean).join('');
+          return '<div class="reg"><div class="reg-top"><span class="nom">'+esc(r.nombre||'(sin nombre)')+'</span>'+
+            (r.tipo?'<span class="tp">'+esc(r.tipo)+'</span>':'')+'</div>'+
+            (r.pregunta?'<div class="ask">'+esc(r.pregunta)+'</div>':'')+
+            (r.formula?'<div class="frm">'+esc(r.formula)+'</div>':'')+
+            (sem?'<div class="sem">'+sem+'</div>':'')+
+            '<div class="reg-acts"><button class="btn sm ghost" data-edit="'+r.id+'">Editar</button>'+
+            '<button class="btn sm danger" data-del="'+r.id+'">Eliminar</button></div></div>';
+        }).join('')+'</div>';
+    }).join('');
+    board.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const r=rows.find(x=>x.id===b.dataset.edit);if(r)editRow(r);});
+    board.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>delRow(b.dataset.del));
+  }
+  async function loadRows(){
+    const{data,error}=await sb.from('indicadores').select('*').order('persona',{ascending:true}).order('creado_en',{ascending:true});
+    if(error){$('board').innerHTML='<div class="empty">No se pudieron cargar los indicadores.<br><small>'+esc(error.message)+'</small></div>';return;}
+    rows=data||[];render();
+  }
+  function setSync(st){const l=$('syncline');l.className='syncline'+(st?' live':'');$('syncmsg').textContent=st?'En vivo · los tres socios ven los mismos indicadores':'Sin conexión en vivo (se recarga al guardar)';}
+
+  loadRows().then(()=>{
+    sb.channel('indicadores').on('postgres_changes',{event:'*',schema:'public',table:'indicadores'},loadRows)
+      .subscribe(s=>setSync(s==='SUBSCRIBED'));
+  });
+  review();
+})();
+</script>
+</body>
+</html>

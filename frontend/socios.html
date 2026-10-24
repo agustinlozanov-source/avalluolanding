@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Acuerdos de Socios — avalluo</title>
+<script>try{if(localStorage.getItem('avll_gate_ok')==='1')document.documentElement.className+=' authed';}catch(e){}</script>
 <link rel="icon" type="image/png" href="assets/Avalluo Logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -138,6 +139,15 @@
   .center{max-width:960px;margin:0 auto;padding:60px 20px;text-align:center;color:var(--muted)}
   .foot{font-size:12px;color:var(--soft);margin-top:26px;line-height:1.7}
 
+  #gate{position:fixed;inset:0;z-index:9999;background:var(--grad);display:flex;align-items:center;justify-content:center;padding:20px}
+  #gate .card{background:var(--surface);border-radius:16px;box-shadow:0 24px 80px rgba(0,0,0,.3);width:100%;max-width:360px;padding:28px;display:grid;gap:14px;text-align:center}
+  #gate img{height:34px;width:auto;margin:0 auto 4px}
+  #gate h2{font-size:1.3rem;font-weight:700;margin:0}
+  #gate p.sub{font-size:.9rem;color:var(--muted);margin:0}
+  #gate input{width:100%;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface);color:var(--ink);text-align:left}
+  #gate .err{color:var(--no);font-size:.85rem;min-height:1em}
+  html.authed #gate{display:none}
+
   @media (max-width:560px){
     .item-main{flex-direction:column;gap:14px}
     .votes{width:100%;justify-content:space-between}
@@ -158,6 +168,18 @@
 </style>
 </head>
 <body>
+
+<div id="gate">
+  <form class="card" id="gateForm" autocomplete="off">
+    <img src="assets/Avalluo Logo (1).png" alt="avalluo">
+    <h2>Acceso privado</h2>
+    <p class="sub">Área interna de socios de avalluo.</p>
+    <input id="gateUser" placeholder="Usuario" autocomplete="username">
+    <input id="gatePass" type="password" placeholder="Contraseña" autocomplete="current-password">
+    <button class="btn primary" type="submit">Entrar</button>
+    <p class="err" id="gateErr"></p>
+  </form>
+</div>
 
 <div class="top">
   <div class="top-in">
@@ -191,6 +213,21 @@
 const SUPABASE_URL = "https://mlkyjoxsifaunjbpsifu.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1sa3lqb3hzaWZhdW5qYnBzaWZ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ3ODQ2OTksImV4cCI6MjA5MDM2MDY5OX0.mJeGcYMcEMpZ1mqrITU8xxzalu0NCbbCIvzmPkMx9tE";
 const SLUG = "socios";
+// Login (contraseña simple compartida). Cambia estos dos valores.
+const GATE_USER = "atencion@avalluo.com";
+const GATE_PASS = "123456";
+(function(){
+  const K="avll_gate_ok"; let ok=false; try{ok=localStorage.getItem(K)==="1";}catch(e){}
+  const gate=document.getElementById('gate');
+  if(ok){ if(gate)gate.remove(); document.documentElement.style.overflow=''; return; }
+  document.documentElement.style.overflow='hidden';
+  document.getElementById('gateForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    const u=document.getElementById('gateUser').value.trim(), p=document.getElementById('gatePass').value;
+    if(u===GATE_USER && p===GATE_PASS){ try{localStorage.setItem(K,"1");}catch(e){} document.documentElement.style.overflow=''; gate.remove(); }
+    else{ document.getElementById('gateErr').textContent='Usuario o contraseña incorrectos'; }
+  });
+})();
 // ────────────────────────────────────────────────────────────────
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
