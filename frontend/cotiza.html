@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cotiza tu avalúo — avalluo</title>
+<meta name="description" content="Cotiza tu avalúo en línea, integra tu expediente y agenda tu reunión técnica con el corredor público.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="assets/Avalluo Logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--teal:#1f9095;--blue:#2d43b3;--teal-light:rgba(31,144,149,.12);--blue-light:rgba(45,67,179,.10);--grad:linear-gradient(135deg,#1f9095,#2d43b3);--ink:#0D0D14;--ink2:#1a1a2e;--gray:#5a6070;--gray2:#9099aa;--off:#f7f8fc;--white:#fff;--border:rgba(0,0,0,.07);--border-2:rgba(0,0,0,.12);--border-t:rgba(31,144,149,.25);--shadow:0 2px 12px rgba(0,0,0,.06);--shadow-lg:0 16px 48px rgba(0,0,0,.12);--r:14px;--ok:#1A9640;--ok-bg:rgba(26,150,64,.08)}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{font-family:'Ubuntu',system-ui,sans-serif;background:var(--off);color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:clip;font-size:16px;line-height:1.55}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--blue)}
+.grad-text{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.container{max-width:1200px;margin:0 auto;padding:0 48px}
+@media(max-width:768px){.container{padding:0 20px}}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;height:68px;display:flex;align-items:center;background:rgba(255,255,255,.9);backdrop-filter:blur(24px);border-bottom:1px solid var(--border)}
+.nav-inner{width:100%;max-width:1200px;margin:0 auto;padding:0 48px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.nav-logo img{height:30px;display:block}
+.nav-help{display:flex;align-items:center;gap:18px;font-size:14px;font-weight:500}
+.nav-help a{color:var(--gray);text-decoration:none}.nav-help a:hover{color:var(--ink)}
+@media(max-width:768px){.nav-inner{padding:0 20px}.nav-help .hide-sm{display:none}}
+
+/* preview ribbon */
+.preview{position:fixed;bottom:0;left:0;right:0;z-index:300;background:var(--ink2);color:rgba(255,255,255,.85);font-size:13px;text-align:center;padding:7px 16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.compact .hero{padding-top:100px;padding-bottom:24px}.compact .hero h1{font-size:clamp(26px,3vw,34px)}.compact .hero p,.compact .tag{display:none}
+
+/* hero */
+.hero{padding:124px 0 36px;background:linear-gradient(160deg,#f0fdfd 0%,#eef1fc 60%,#f7f8ff 100%);border-bottom:1px solid var(--border)}
+.tag{display:inline-flex;align-items:center;gap:8px;background:var(--teal-light);border:1px solid var(--border-t);color:var(--teal);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:6px 14px;border-radius:100px;margin-bottom:18px}
+.tag::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--teal)}
+.hero h1{font-size:clamp(34px,4.4vw,52px);font-weight:700;line-height:1.05;letter-spacing:-.03em;margin-bottom:14px;max-width:16ch}
+.hero p{font-size:18px;color:var(--gray);max-width:58ch}
+.hero-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:end}
+.cp{display:none;align-items:center;gap:14px;background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:14px 18px;box-shadow:var(--shadow);max-width:380px}
+.cp.on{display:flex}
+.cp img{width:44px;height:44px;border-radius:12px;flex:none}
+.cp small{display:block;color:var(--gray);font-size:13px}
+.cp b{font-weight:500}
+@media(max-width:860px){.hero-row{grid-template-columns:minmax(0,1fr)}}
+
+/* stepper */
+.stepper{display:flex;gap:8px;list-style:none;margin:28px 0 0;overflow-x:auto;scrollbar-width:none}
+.stepper li{flex:1 0 150px;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--gray2);font-weight:500;padding:10px 0;border-top:3px solid rgba(0,0,0,.08);white-space:nowrap}
+.stepper li i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;border:1.5px solid rgba(0,0,0,.12);background:var(--white)}
+.stepper li.on{color:var(--ink);border-image:var(--grad) 1}
+.stepper li.on i{background:var(--grad);color:#fff;border-color:transparent}
+.stepper li.done{color:var(--gray);border-color:var(--border-t)}
+.stepper li.done i{background:var(--teal-light);color:var(--teal);border-color:transparent}
+</style>
+</head>
+<body>
+
+<nav><div class="nav-inner">
+  <a class="nav-logo" href="/"><img src="assets/Avalluo Logo (1).png" alt="avalluo"></a>
+  <div class="nav-help"><a class="hide-sm" href="/">Volver al sitio</a><a href="https://wa.me/12605298161" target="_blank" rel="noopener">¿Dudas? Escríbenos</a></div>
+</div></nav>
+
+<header class="hero"><div class="container">
+  <div class="hero-row">
+    <div>
+      <span class="tag">Cotización en línea</span>
+      <h1>Tu avalúo, <span class="grad-text">cotizado en minutos.</span></h1>
+      <p>Elige qué necesitas valuar, responde unas cuantas preguntas y obtén tu precio al instante. Después integras tu expediente aquí mismo y agendas tu reunión técnica.</p>
+    </div>
+    <div class="cp" id="cp"><img src="assets/Icono avalluo (400 x 400 px).png" alt=""><div><small>Te atiende</small><b>Lic. Wilfredo E. Ramírez Núñez</b><small>Corredor Público No. 3 · Plaza de Tamaulipas</small></div></div>
+  </div>
+  <ol class="stepper" id="stepper"></ol>
+</div></header>
+
+<style>
+main{padding:36px 0 120px}
+.view[hidden]{display:none}
+.card{background:var(--white);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow)}
+.h2{font-size:clamp(24px,2.6vw,30px);font-weight:700;letter-spacing:-.02em;line-height:1.15;margin-bottom:6px}
+.lead{color:var(--gray);margin-bottom:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 26px;border-radius:10px;font-size:16px;font-weight:700;border:0;cursor:pointer;text-decoration:none;transition:transform .2s,box-shadow .2s,opacity .2s}
+.btn-grad{background:var(--grad);color:#fff}
+.btn-grad:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 12px 32px rgba(31,144,149,.3)}
+.btn-ghost{background:var(--white);border:1.5px solid var(--border-2);color:var(--ink);font-weight:500}
+.btn-ghost:hover{border-color:var(--teal);color:var(--teal)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.full{width:100%}
+
+/* paso 1 */
+.cot{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px;align-items:start}
+.types{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.type{display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:left;background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:16px;cursor:pointer;min-height:118px;transition:border-color .2s,box-shadow .2s}
+.type:hover{border-color:var(--border-t)}
+.type[aria-pressed=true]{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-light)}
+.type svg{width:28px;height:28px;stroke:var(--teal);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.type[aria-pressed=true] svg{stroke:var(--blue)}
+.type b{font-size:15px;font-weight:500;line-height:1.25}
+.type small{font-size:13px;color:var(--gray2);margin-top:auto}
+.fields{margin-top:24px;padding:26px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px}
+.fields .full{grid-column:1/-1}
+.fields h3{grid-column:1/-1;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);padding-top:6px}
+.fields h3:not(:first-child){border-top:1px solid var(--border);padding-top:20px;margin-top:4px}
+.fl{display:flex;flex-direction:column;gap:7px;font-size:14px;font-weight:500}
+.fl small{font-weight:400;color:var(--gray2);font-size:13px}
+.inp{width:100%;min-height:48px;padding:11px 14px;border:1.5px solid var(--border-2);border-radius:10px;background:var(--white);font-size:16px;transition:border-color .2s}
+.inp:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 3px var(--teal-light)}
+.inp.err{border-color:#d63b30}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--border-2);background:var(--white);cursor:pointer;font-size:15px}
+.seg button[aria-pressed=true]{border-color:var(--teal);background:var(--teal-light);color:var(--ink);font-weight:500}
+.empty{margin-top:24px;padding:40px 26px;text-align:center;color:var(--gray);border:1.5px dashed var(--border-2);border-radius:18px}
+@media(max-width:1020px){.cot{grid-template-columns:minmax(0,1fr)}.types{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.fields{grid-template-columns:minmax(0,1fr);padding:20px}}
+
+/* cotización en vivo */
+.live{position:sticky;top:92px;overflow:hidden}
+.live-hd{background:var(--grad);color:#fff;padding:20px 22px}
+.live-hd small{opacity:.85;font-size:13px}
+.live-total{font-size:44px;font-weight:700;letter-spacing:-.03em;line-height:1.05;margin-top:4px;font-variant-numeric:tabular-nums}
+.live-total span{font-size:16px;font-weight:400;opacity:.85;margin-left:4px}
+.live-bd{padding:18px 22px 22px}
+.rows{list-style:none;font-size:14px}
+.rows li{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--border)}
+.rows li span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:500}
+.rows li.sub{color:var(--gray)}
+.rows li.var span:last-child{color:var(--gray);font-weight:400}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.split div{background:var(--off);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--gray)}
+.split b{display:block;color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}
+.fine{font-size:12.5px;color:var(--gray2);margin-top:12px;line-height:1.5}
+.live-empty{padding:28px 22px;color:var(--gray);font-size:15px}
+.mbar{display:none}
+@media(max-width:1020px){.live{position:static}.mbar{display:flex;position:fixed;left:0;right:0;bottom:31px;z-index:150;background:var(--white);border-top:1px solid var(--border);padding:10px 20px;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 -8px 24px rgba(0,0,0,.06)}.mbar b{font-size:22px;font-variant-numeric:tabular-nums}.mbar small{display:block;color:var(--gray);font-size:12px}}
+</style>
+<main><div class="container">
+
+<!-- PASO 1 -->
+<section class="view" id="s1">
+  <div class="cot">
+    <div>
+      <h2 class="h2">¿Qué necesitas valuar?</h2>
+      <p class="lead">Solo te preguntamos lo que determina el precio.</p>
+      <div class="types" id="types" role="group" aria-label="Tipo de avalúo"></div>
+      <div id="fields"></div>
+    </div>
+    <aside class="card live" id="live" aria-live="polite"></aside>
+  </div>
+  <div class="mbar" id="mbar"><div><small>Total estimado</small><b id="mtot">—</b></div><button class="btn btn-grad" data-act="toQuote" disabled>Continuar</button></div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:28px;align-items:start}
+.qdoc{overflow:hidden}
+.qhd{background:var(--grad);color:#fff;padding:24px 28px;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.qhd img{height:26px;filter:brightness(0) invert(1)}
+.qhd .meta{text-align:right;font-size:13px;opacity:.92;line-height:1.6}
+.qhd h3{font-size:22px;font-weight:500;margin-top:14px}
+.qbd{padding:24px 28px}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px 22px;margin-bottom:20px;font-size:15px}
+.kv span{display:block;font-size:12px;color:var(--gray2);text-transform:uppercase;letter-spacing:.06em;font-weight:500}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--gray2);font-weight:500;text-align:left;padding:8px 0;border-bottom:1.5px solid var(--border-2)}
+td{padding:11px 0;border-bottom:1px solid var(--border);vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.tot td{font-size:20px;font-weight:700;border-bottom:0;padding-top:14px}
+.terms{margin-top:18px;font-size:13.5px;color:var(--gray);display:grid;gap:6px}
+.legal{margin-top:18px;padding-top:14px;border-top:1px solid var(--border);font-size:12.5px;color:var(--gray2)}
+.side{padding:24px;position:sticky;top:92px}
+.side h3{font-size:19px;font-weight:700;margin-bottom:6px}
+.nda{max-height:210px;overflow:auto;font-size:13.5px;color:var(--gray);background:var(--off);border-radius:10px;padding:14px 16px;margin:12px 0 16px;line-height:1.6}
+.chk{display:flex;gap:12px;align-items:flex-start;font-size:15px;cursor:pointer;margin-bottom:12px}
+.chk input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--teal)}
+.ant{display:flex;justify-content:space-between;align-items:center;background:var(--off);border-radius:12px;padding:14px 16px;margin:6px 0 16px;font-size:14px;color:var(--gray)}
+.ant b{font-size:24px;color:var(--ink);font-variant-numeric:tabular-nums}
+.linkbtn{background:none;border:0;color:var(--blue);cursor:pointer;font-size:14px;font-weight:500;padding:8px 0;min-height:44px}
+@media(max-width:1020px){.two{grid-template-columns:minmax(0,1fr)}.side{position:static}}
+@media(max-width:600px){.qhd,.qbd{padding:20px}.qhd .meta{text-align:left}}
+@media print{nav,.hero,.preview,.side,.mbar,.noprint{display:none!important}body{background:#fff}main{padding:0}.two{display:block}.card{box-shadow:none;border:0}.qhd{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+<!-- PASO 2 -->
+<section class="view" id="s2" hidden>
+  <div class="two">
+    <article class="card qdoc" id="qdoc"></article>
+    <aside class="card side">
+      <h3>Acepta y abre tu expediente</h3>
+      <p class="lead" style="margin:0;font-size:15px">Antes de compartirnos documentos, protegemos tu información.</p>
+      <div class="nda" id="nda" tabindex="0"></div>
+      <label class="chk"><input type="checkbox" id="c1"><span>Acepto el acuerdo de confidencialidad.</span></label>
+      <label class="chk"><input type="checkbox" id="c2"><span id="c2t">Acepto la cotización.</span></label>
+      <div class="ant"><span>Anticipo (50%)<br><small>Te enviamos los datos de pago al aceptar.</small></span><b id="antv">—</b></div>
+      <button class="btn btn-grad full" data-act="accept" id="acceptBtn" disabled>Aceptar y continuar</button>
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:6px"><button class="linkbtn" data-act="back1">← Modificar datos</button><button class="linkbtn" data-act="print">Descargar PDF</button></div>
+    </aside>
+  </div>
+</section>
+
+<style>
+.exp{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start}
+.exp-hd{display:flex;align-items:center;gap:20px;padding:22px 24px;margin-bottom:16px}
+.ring{width:72px;height:72px;flex:none;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:17px}
+.grp{padding:8px 24px 14px;margin-bottom:16px}
+.grp h3{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);padding:16px 0 4px}
+.req{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--border)}
+.req:first-of-type{border-top:0}
+.dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--border-2);display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700}
+.req.ok .dot{background:var(--ok);border-color:var(--ok)}
+.req.na .dot{background:var(--gray2);border-color:var(--gray2)}
+.req .nm{font-size:15px}
+.req .st{font-size:13px;color:var(--gray2);overflow-wrap:anywhere}
+.req.ok .st{color:var(--ok)}
+.ctl{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.drop{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border:1.5px dashed var(--border-t);border-radius:10px;background:var(--teal-light);color:var(--teal);font-size:14px;font-weight:500;cursor:pointer}
+.drop.over{background:var(--blue-light);border-color:var(--blue)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.req .inp{min-width:240px;min-height:44px}
+.na-btn{min-height:44px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--border-2);background:var(--white);font-size:13.5px;cursor:pointer;color:var(--gray)}
+.aside2{padding:22px 24px;position:sticky;top:92px}
+.aside2 h3{font-size:17px;font-weight:700;margin-bottom:10px}
+.aside2 ul{padding-left:18px;font-size:14.5px;color:var(--gray);display:grid;gap:8px;margin-bottom:18px}
+.lock{display:flex;gap:10px;font-size:13px;color:var(--gray);background:var(--off);border-radius:10px;padding:12px 14px;margin-top:14px}
+@media(max-width:1020px){.exp{grid-template-columns:minmax(0,1fr)}.aside2{position:static}}
+@media(max-width:640px){.req{grid-template-columns:30px minmax(0,1fr)}.ctl{grid-column:2;justify-content:flex-start}.req .inp{min-width:0}.grp,.exp-hd{padding-left:18px;padding-right:18px}}
+</style>
+<!-- PASO 3 -->
+<section class="view" id="s3" hidden>
+  <div class="exp">
+    <div>
+      <div class="card exp-hd"><div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="rgba(0,0,0,.07)" stroke-width="3.5"/><circle id="ringc" cx="18" cy="18" r="15.5" fill="none" stroke="url(#g)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="97.4" stroke-dashoffset="97.4"/><defs><linearGradient id="g"><stop offset="0" stop-color="#1f9095"/><stop offset="1" stop-color="#2d43b3"/></linearGradient></defs></svg><b id="ringv">0%</b></div>
+        <div><h2 class="h2" id="expT" style="margin:0">Tu expediente</h2><p class="lead" style="margin:0" id="expS"></p></div></div>
+      <div id="reqs"></div>
+    </div>
+    <aside class="card aside2">
+      <h3>Logística de la visita</h3><ul id="vis"></ul>
+      <button class="btn btn-grad full" data-act="sendExp" id="sendExp" disabled>Enviar expediente</button>
+      <p class="fine" id="sendHint"></p>
+      <div class="lock"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="flex:none"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Tus documentos están protegidos por el acuerdo de confidencialidad y solo los ve el equipo que atiende tu avalúo.</span></div>
+    </aside>
+  </div>
+</section>
+
+<style>
+.meet{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px;align-items:start}
+.meet-main{padding:30px}
+.okmark{width:56px;height:56px;border-radius:50%;background:var(--ok-bg);display:grid;place-items:center;margin-bottom:16px}
+.place{display:flex;gap:16px;background:var(--off);border-radius:var(--r);padding:18px;margin:20px 0}
+.place b{font-weight:500}
+.place small{display:block;color:var(--gray);font-size:14px}
+.next{padding:28px}
+.next h3{font-size:17px;font-weight:700;margin-bottom:16px}
+.tl{list-style:none;display:grid;gap:0}
+.tl li{display:grid;grid-template-columns:36px 1fr;gap:14px;padding-bottom:20px;position:relative}
+.tl li:not(:last-child)::before{content:'';position:absolute;left:17px;top:36px;bottom:0;width:2px;background:var(--border-2)}
+.tl i{font-style:normal;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;background:var(--off);color:var(--gray)}
+.tl li.on i{background:var(--grad);color:#fff}
+.tl b{font-weight:500;display:block}
+.tl small{color:var(--gray);font-size:14px}
+@media(max-width:900px){.meet{grid-template-columns:minmax(0,1fr)}.meet-main,.next{padding:22px}}
+</style>
+<!-- PASO 4 -->
+<section class="view" id="s4" hidden>
+  <div class="meet">
+    <div class="card meet-main">
+      <div class="okmark"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1A9640" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></div>
+      <h2 class="h2">Expediente recibido. Agenda tu reunión técnica.</h2>
+      <p class="lead" id="meetLead">En la reunión revisamos contigo tu expediente, aclaramos los detalles técnicos y fijamos la fecha de la visita de inspección.</p>
+      <div class="place"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1f9095" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:2px"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+        <div><b>Despacho del Lic. Wilfredo E. Ramírez Núñez</b><small>Calle Ocotlán No. 2, Fracc. Victoria, C.P. 87390, H. Matamoros, Tam.</small><small>Oficina (868) 111 3001 · (868) 111 3090</small></div></div>
+      <a class="btn btn-grad" href="https://correduria3.youcanbook.me" target="_blank" rel="noopener">Elegir fecha y hora</a>
+      <p class="fine">Se abre el calendario del despacho. Ten a la mano tu folio <b id="folioRef"></b>.</p>
+    </div>
+    <div class="card next"><h3>Qué sigue</h3><ol class="tl" id="tl"></ol></div>
+  </div>
+</section>
+
+</div></main>
+
+<div class="preview" id="preview">Vista previa interna · los envíos todavía no se conectan al sistema</div>
+
+<script>
+{
+/* ══════════════ CONFIGURACIÓN ══════════════
+   Precios y checklists. Los valores marcados con R-xx están pendientes
+   de validación en la revisión con el Lic. Ramírez Núñez. */
+const PREVIEW = true;              // quitar al conectar backend
+const IVA = 0.16;                  // R-02
+const ANTICIPO = 0.5;              // R-03
+const VIGENCIA_DIAS = 15;          // R-04
+const KM_TARIFA = 7, NOCHE = 2500, KM_NOCHE = 250;   // R-05
+const CIUDADES = [['Matamoros',0],['Valle Hermoso',0],['Río Bravo',0],['Reynosa',0],['San Fernando',140],['Ciudad Victoria',320],['Monterrey',330],['Nuevo Laredo',345],['Tampico',500],['Otra ciudad',-1]];
+const SIN_CARGO = new Set(['Matamoros','Valle Hermoso','Río Bravo','Reynosa']);
+const PROPOSITOS = ['Compraventa','Crédito o garantía','Sucesión o herencia','Judicial o litigio','Fiscal (ISR)','Contable o financiero','Seguro','Otro'];
+const ICO = {
+ inm:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+ maq:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+ auto:'<path d="M5 16V11l2-5h10l2 5v5"/><path d="M3 16h18v3H3z"/><circle cx="7.5" cy="13" r="1"/><circle cx="16.5" cy="13" r="1"/>',
+ neg:'<path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M9 21v-5h6v5"/><path d="M9 11h.01M15 11h.01"/>',
+ mej:'<path d="M14 6l4 4"/><path d="M3 21l3-1 11-11-2-2L4 18z"/><path d="M15 4l5 5"/>',
+ ref:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M12 13v3l2 1"/>',
+ arte:'<rect x="3" y="4" width="18" height="16" rx="1"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="8.5" r="1.5"/>',
+ joy:'<path d="M6 3h12l3 6-9 12L3 9z"/><path d="M3 9h18M9 3l3 6 3-6M12 9v12"/>'};
+const tiers=(n,t)=>{const o=[];let p=0;for(const[up,pr]of t){if(n<=p)break;const q=Math.min(n,up)-p;o.push([q,pr,p+1,Math.min(n,up)]);p=up}return o};
+const mx=n=>'$'+Math.round(n).toLocaleString('es-MX');
+const T=[
+{id:'inm',name:'Inmueble',hint:'Casa, terreno, local, nave',min:4000,
+ f:[['cat','Tipo de inmueble','seg',[['terreno','Terreno'],['social','Interés social'],['medio','Medio'],['res','Residencial'],['resplus','Residencial plus'],['com','Comercial'],['ind','Industrial']],'medio'],['m2t','Superficie de terreno','num',200,'m²'],['m2c','Superficie construida','num',120,'m²']],
+ calc(d){const B={terreno:4000,social:4000,medio:5500,res:7500,resplus:10000,com:9000,ind:14000},N={terreno:'Terreno',social:'Interés social',medio:'Medio',res:'Residencial',resplus:'Residencial plus',com:'Comercial',ind:'Industrial'};
+  const L=[[`Avalúo de inmueble · ${N[d.cat]}`,B[d.cat]]];   // R-06
+  if(d.cat==='terreno'){const x=Math.max(0,d.m2t-1000);if(x)L.push([`Terreno adicional (${x.toLocaleString('es-MX')} m²)`,x*1])}
+  else{const[th,r]=d.cat==='com'?[300,8]:d.cat==='ind'?[1000,5]:[150,10];const x=Math.max(0,d.m2c-th);if(x)L.push([`Construcción adicional (${x.toLocaleString('es-MX')} m²)`,x*r])}
+  return L},
+ legal:[['Escrituras o título de propiedad','doc'],['Último recibo de impuesto predial','doc'],['Manifiesto de propiedad','doc'],['Recibos de servicios públicos','doc',1],['Domicilio y ubicación fijada (enlace de Google Maps)','dato']],tec:[],
+ visita:['Se requiere tu presencia para la inspección de interiores.','Tomaremos fotografías del exterior y del interior; te recomendamos tener el inmueble limpio y libre de obstáculos.']},
+{id:'maq',name:'Maquinaria y equipo',hint:'Industrial, no automotor',min:3500,
+ f:[['n','Número de equipos','num',3,'equipos'],['desc','¿Qué equipos son?','text','','Ej. tornos CNC, compresor, prensa']],
+ calc(d){return tiers(Math.max(1,d.n),[[5,3500],[20,2975],[50,2450],[1e9,2100]]).map(([q,p,a,b])=>[a===b?`Equipo ${a}`:`Equipos ${a} a ${b} (${q} × ${mx(p)})`,q*p])},   // R-07
+ legal:[['Nombre del titular o razón social','dato'],['Constancia de situación fiscal del titular','doc'],['Factura y/o pedimento de importación','doc']],
+ tec:[['Descripción de uso','dato'],['Manual de uso y de mantenimiento','doc'],['Bitácoras de mantenimiento preventivo y/o correctivo','doc'],['Horas de funcionamiento total','dato'],['Jornada de funcionamiento diario','dato'],['Adecuaciones, agregados y equipos incorporados, y sus beneficios','dato',1],['Cotizaciones de referencia de equipo similar','doc'],['Otros documentos relevantes','doc',1]],
+ visita:['Al recibir tu documentación completa la revisamos y clasificamos para programar la visita.','Visita e inspección física de los equipos y entrevista de campo.']},
+{id:'auto',name:'Automotores',hint:'Vehículos y maquinaria automotriz',min:4000,
+ f:[['n','Número de unidades','num',1,'unidades'],['clase','Clase','seg',[['auto','Automóvil o camioneta'],['ind','Maquinaria automotriz']],'auto']],
+ calc(d){return tiers(Math.max(1,d.n),[[3,4000],[10,3400],[1e9,2800]]).map(([q,p,a,b])=>[a===b?`Unidad ${a}`:`Unidades ${a} a ${b} (${q} × ${mx(p)})`,q*p])},
+ legal:[['Factura de origen y refacturas, o carta factura','doc'],['Tarjeta de circulación vigente','doc'],['Identificación oficial del propietario o CSF','doc'],['Pedimento de importación','doc',1],['Comprobantes de tenencia o refrendo','doc',1]],
+ tec:[['Número de serie (VIN) y número de motor','dato'],['Kilometraje u horas de uso','dato'],['Bitácora o comprobantes de servicio','doc',1],['Equipamiento adicional o adaptaciones','dato',1],['Reporte de siniestros o reparaciones mayores','doc',1]],
+ visita:['Unidad disponible en el lugar acordado.','Verificación física de número de serie y motor, y fotografías.']},
+{id:'neg',name:'Negocio en marcha',hint:'Empresas en operación',min:15000,
+ f:[['ventas','Ventas anuales aproximadas','seg',[['a','Hasta $10 M'],['b','$10 a $50 M'],['c','$50 a $200 M'],['d','Más de $200 M']],'a'],['plantas','Plantas o sucursales','num',1,''],['intang','¿Tiene marcas o patentes registradas?','seg',[['no','No'],['si','Sí']],'no'],['giro','Giro del negocio','text','','Ej. manufactura metalmecánica']],
+ calc(d){const B={a:15000,b:25000,c:40000,d:60000};const L=[['Valuación de negocio en marcha',B[d.ventas]]];const x=Math.max(0,d.plantas-1);if(x)L.push([`Plantas o sucursales adicionales (${x})`,x*5000]);if(d.intang==='si')L.push(['Intangibles registrados',5000]);return L},   // R-08
+ legal:[['Acta constitutiva y/o constancia de situación fiscal','doc'],['Actas de asamblea que modificaron estatutos, en especial el objeto social','doc'],['Alta patronal ante el IMSS','doc'],['Identificación del representante legal','doc'],['Títulos de marca, patentes, modelos de utilidad y otros','doc'],['Escrituras de inmuebles, predial, recibos de agua y luz, y manifiesto catastral','doc'],['Facturas y títulos de maquinaria y equipo','doc']],
+ tec:[['Presentación del negocio en PDF','doc'],['Plano o layout de la planta','doc'],['Estados financieros de los últimos 5 años','doc'],['Referencias comerciales, sitio web, domicilio, material promocional','doc'],['Lista de clientes actuales y pasados con reconocimiento regional y nacional','doc'],['Estados de ventas anuales con gastos operativos y lista de empleados con puesto','doc'],['Otros documentos relevantes','doc',1]],
+ visita:['Al recibir tu documentación la revisamos para la primera entrevista en escritorio (reunión técnica).','Visita e inspección física y entrevista de campo.']},
+{id:'mej',name:'Mejoras (fiscal)',hint:'Costo de construcciones y mejoras',min:8000,pct:4,
+ f:[['monto','Monto aproximado de las mejoras','num',500000,'MXN']],
+ calc(){return [['Avalúo de mejoras para efectos fiscales',8000]]},   // R-01
+ legal:[['Escritura de adquisición del inmueble','doc'],['Último predial y manifiesto de propiedad','doc'],['Identificación del propietario','doc'],['Licencias o permisos de construcción','doc',1]],
+ tec:[['Relación de mejoras con fecha aproximada de ejecución','dato'],['Facturas o contratos de obra de las mejoras','doc',1],['Planos o croquis','doc',1],['Fotografías que acrediten la fecha de las mejoras','doc',1]],
+ visita:['Inspección del inmueble y de las mejoras.']},
+{id:'ref',name:'Referido (fiscal)',hint:'Valor a una fecha pasada',min:10000,pct:6,
+ f:[['valor','Precio de la operación actual','num',2000000,'MXN']],
+ calc(){return [['Avalúo referido para efectos fiscales',10000]]},   // R-01
+ legal:[['Escritura de adquisición (fecha y precio)','doc'],['Último predial y manifiesto de propiedad','doc'],['Identificación del propietario','doc'],['Notaría y precio pactado de la operación actual','dato',1]],
+ tec:[['Fecha a la que se referirá el avalúo','dato'],['Construcciones o ampliaciones y sus fechas','dato',1]],
+ visita:['Inspección del inmueble.']},
+{id:'arte',name:'Obras de arte',hint:'Pintura, gráfica, escultura',min:10000,
+ f:[['n','Número de obras','num',1,'obras']],
+ calc(d){return tiers(Math.max(1,d.n),[[1,10000],[5,8500],[1e9,7000]]).map(([q,p,a,b])=>[a===b?`Obra ${a}`:`Obras ${a} a ${b} (${q} × ${mx(p)})`,q*p])},   // R-10
+ legal:[['Identificación del propietario','doc'],['Documento que acredite la propiedad','doc',1],['Certificado de autenticidad','doc',1]],
+ tec:[['Ficha técnica: autor, título, técnica, medidas y año','dato'],['Fotografías de frente, reverso, firma y detalles','doc'],['Procedencia: propietarios anteriores, exposiciones, catálogos','doc',1],['Registro de restauraciones','doc',1]],
+ visita:['Inspección física donde se resguarda la obra, con buena iluminación.']},
+{id:'joy',name:'Joyas y metales',hint:'Piezas o lotes de hasta 99 g',min:9000,
+ f:[['n','Piezas individuales','num',1,'piezas'],['g','Peso total en lotes','num',0,'g']],
+ calc(d){const l=Math.ceil(Math.max(0,d.g)/99),L=[];if(d.n>0)L.push([`Piezas individuales (${d.n} × $9,000)`,d.n*9000]);if(l)L.push([`Lotes de hasta 99 g (${l} × $9,000)`,l*9000]);return L.length?L:[['Pieza individual',9000]]},   // R-09
+ legal:[['Identificación del propietario','doc'],['Factura o documento de propiedad','doc',1],['Certificados gemológicos','doc',1]],
+ tec:[['Relación de piezas: tipo, metal y pureza, marca','dato'],['Peso aproximado por pieza o lote','dato'],['Fotografías de cada pieza','doc']],
+ visita:['Inspección presencial, con pesaje y pruebas no destructivas en tu presencia. Las piezas no salen de tu resguardo.']}
+];
+const NDA=`<b>Acuerdo de confidencialidad.</b> avalluo (Quantía Inteligencia en Valuación, S.A. de C.V.) y el corredor público que interviene en el servicio se obligan a: (1) usar la información y los documentos que entregues exclusivamente para elaborar el avalúo contratado; (2) no divulgarlos a terceros, salvo requerimiento de autoridad competente o cuando la ley lo exija; (3) resguardarlos con medidas de seguridad razonables y limitar su acceso al personal que interviene en el servicio; y (4) mantener esta obligación aun después de concluido el servicio. Declaras que la información que entregas es veraz y que cuentas con facultades para compartirla.`;
+
+/* ══════════════ ESTADO ══════════════ */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P=new URLSearchParams(location.search);
+let S={step:1,type:null,d:{city:'Matamoros',purp:PROPOSITOS[0]},files:{},folio:null,issued:null};
+try{const s=JSON.parse(localStorage.getItem('avl-cotiza')||'null');if(s&&s.v===1)S=s.S}catch(e){}
+const save=()=>{try{localStorage.setItem('avl-cotiza',JSON.stringify({v:1,S}))}catch(e){}};
+if(P.get('cp')||P.get('ref'))$('#cp').classList.add('on');
+if(!PREVIEW)$('#preview').remove();
+const typ=()=>T.find(t=>t.id===S.type);
+
+/* ══════════════ STEPPER ══════════════ */
+const STEPS=['Cotiza','Acepta','Integra tu expediente','Reunión técnica'];
+function stepper(){$('#stepper').innerHTML=STEPS.map((s,i)=>{const n=i+1;return `<li class="${n===S.step?'on':n<S.step?'done':''}"><i>${n<S.step?'✓':n}</i>${s}</li>`}).join('')}
+function show(n){S.step=n;save();stepper();document.body.classList.toggle('compact',n>1);for(let i=1;i<=4;i++)$('#s'+i).hidden=i!==n;({1:r1,2:r2,3:r3,4:r4})[n]();if(n>1)window.scrollTo({top:$('main').offsetTop-80})}
+
+/* ══════════════ PASO 1 ══════════════ */
+function defaults(t){for(const[k,,ty,o,def]of t.f)if(S.d[k]===undefined)S.d[k]=ty==='seg'?def:o}
+function r1(){
+ $('#types').innerHTML=T.map(t=>`<button class="type" data-type="${t.id}" aria-pressed="${S.type===t.id}"><svg viewBox="0 0 24 24">${ICO[t.id]}</svg><b>${t.name}</b><small>${t.hint}</small></button>`).join('');
+ const t=typ();
+ if(!t){$('#fields').innerHTML='<div class="empty">Elige un tipo de avalúo para ver las preguntas.</div>';live();return}
+ defaults(t);const d=S.d;
+ const fld=([k,l,ty,o,x])=>ty==='seg'?`<div class="fl full"><span>${l}</span><div class="seg" role="group" aria-label="${l}">${o.map(([v,n])=>`<button type="button" data-seg="${k}" data-v="${v}" aria-pressed="${d[k]===v}">${n}</button>`).join('')}</div></div>`
+  :`<label class="fl"><span>${l}${ty==='num'&&x?` <small>(${x})</small>`:''}</span><input class="inp" data-k="${k}" ${ty==='num'?'type="number" min="0" inputmode="numeric"':`type="text" placeholder="${esc(x)}"`} value="${esc(d[k])}"></label>`;
+ const city=d.city;
+ $('#fields').innerHTML=`<div class="card fields">
+  <h3>${t.name}</h3>${t.f.map(fld).join('')}
+  <h3>Ubicación y propósito</h3>
+  <label class="fl">Ciudad donde se encuentra<select class="inp" data-k="city">${CIUDADES.map(([c])=>`<option ${c===city?'selected':''}>${c}</option>`).join('')}</select></label>
+  <label class="fl" ${city==='Otra ciudad'?'':'hidden'} id="kmf"><span>Distancia desde Matamoros <small>(km aproximados)</small></span><input class="inp" data-k="km" type="number" min="0" inputmode="numeric" value="${esc(d.km??150)}"></label>
+  <label class="fl ${city==='Otra ciudad'?'':'full'}" id="purpf">Propósito del avalúo<select class="inp" data-k="purp">${PROPOSITOS.map(p=>`<option ${p===d.purp?'selected':''}>${p}</option>`).join('')}</select></label>
+  <h3>¿A nombre de quién emitimos la cotización?</h3>
+  <label class="fl">Nombre o razón social<input class="inp" data-k="name" autocomplete="name" value="${esc(d.name)}"></label>
+  <label class="fl">Correo electrónico<input class="inp" data-k="mail" type="email" autocomplete="email" value="${esc(d.mail)}"></label>
+  <label class="fl"><span>Teléfono <small>(opcional)</small></span><input class="inp" data-k="tel" type="tel" autocomplete="tel" value="${esc(d.tel)}"></label>
+ </div>`;
+ live()}
+function quote(){const t=typ(),d=S.d;if(!t)return null;const L=t.calc(d);let sub=L.reduce((a,[,v])=>a+v,0);const minA=sub<t.min;if(minA)sub=t.min;
+ const km=d.city==='Otra ciudad'?(+d.km||0):(CIUDADES.find(c=>c[0]===d.city)||[,0])[1];const V=[];
+ if(!SIN_CARGO.has(d.city)&&km>0){V.push([`Viáticos (${km} km, ida y vuelta)`,km*2*KM_TARIFA]);if(km>KM_NOCHE)V.push(['Hospedaje (1 noche)',NOCHE])}
+ const base=Math.round(sub+V.reduce((a,[,v])=>a+v,0)),iva=Math.round(base*IVA),tot=base+iva;return {t,L,minA,V,sub,base,iva,tot,ant:Math.round(tot*ANTICIPO)}}
+const ready=()=>typ()&&S.d.name&&/^\S+@\S+\.\S+$/.test(S.d.mail||'');
+function rowsHTML(q){return `${q.L.map(([c,v])=>`<li><span>${c}</span><span>${mx(v)}</span></li>`).join('')}
+ ${q.minA?`<li><span>Ajuste a tarifa mínima</span><span>${mx(q.sub-q.L.reduce((a,[,v])=>a+v,0))}</span></li>`:''}
+ ${q.t.pct?`<li class="var"><span>Honorario variable (${q.t.pct}%)</span><span>se define en la reunión técnica</span></li>`:''}
+ ${q.V.length?q.V.map(([c,v])=>`<li><span>${c}</span><span>${mx(v)}</span></li>`).join(''):`<li><span>Viáticos</span><span>Sin cargo</span></li>`}
+ <li class="sub"><span>Subtotal</span><span>${mx(q.base)}</span></li><li class="sub"><span>IVA 16%</span><span>${mx(q.iva)}</span></li>`}
+function live(){const q=quote(),btn=`<button class="btn btn-grad full" data-act="toQuote" ${ready()?'':'disabled'}>Ver cotización formal</button>`;
+ $('#mtot').textContent=q?mx(q.tot):'—';$('#mbar button').disabled=!ready();
+ if(!q){$('#live').innerHTML=`<div class="live-hd"><small>Tu cotización</small><div class="live-total">—</div></div><div class="live-empty">El precio aparece aquí en cuanto eliges el tipo de avalúo, y se actualiza mientras respondes.</div>`;return}
+ $('#live').innerHTML=`<div class="live-hd"><small>${q.t.name} · total con IVA</small><div class="live-total">${mx(q.tot)}<span>MXN${q.t.pct?' + variable':''}</span></div></div>
+ <div class="live-bd"><ul class="rows">${rowsHTML(q)}</ul>
+ <div class="split"><div>Anticipo 50%<b>${mx(q.ant)}</b></div><div>Contra entrega<b>${mx(q.tot-q.ant)}</b></div></div>
+ ${btn}<p class="fine">${ready()?'El precio se calcula con la información que declaras; si la documentación difiere, se ajusta antes de iniciar.':'Completa tu nombre y correo para emitir la cotización con folio.'}</p></div>`}
+
+/* ══════════════ PASO 2 ══════════════ */
+const fdate=x=>new Date(x).toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'});
+function r2(){const q=quote();if(!q){show(1);return}
+ if(!S.folio){const n=new Date();S.folio='AVL-'+String(n.getFullYear()).slice(2)+String(n.getMonth()+1).padStart(2,'0')+'-'+String(Math.floor(1000+Math.random()*9000));S.issued=n.getTime();save()}
+ const vig=new Date(S.issued);vig.setDate(vig.getDate()+VIGENCIA_DIAS);const t=q.t,d=S.d;
+ const decl=t.f.map(([k,l,ty,o,x])=>`<div><span>${l}</span>${esc(ty==='seg'?(o.find(z=>z[0]===d[k])||[,d[k]])[1]:(ty==='num'?(+d[k]).toLocaleString('es-MX')+(x&&x!=='MXN'?' '+x:''):d[k])||'—')}</div>`).join('');
+ $('#qdoc').innerHTML=`<div class="qhd"><div><img src="assets/Avalluo Logo (2).png" alt="avalluo"><h3>Cotización ${esc(S.folio)}</h3></div><div class="meta">Emitida el ${fdate(S.issued)}<br>Vigente hasta el ${fdate(vig)}</div></div>
+ <div class="qbd"><div class="kv"><div><span>Cliente</span>${esc(d.name)}</div><div><span>Correo</span>${esc(d.mail)}</div><div><span>Servicio</span>${t.name}</div><div><span>Ubicación</span>${esc(d.city==='Otra ciudad'?`Otra ciudad (${d.km} km)`:d.city)}</div><div><span>Propósito</span>${esc(d.purp)}</div>${decl}</div>
+ <table><thead><tr><th>Concepto</th><th class="n">Importe</th></tr></thead><tbody>
+ ${[...q.L,...(q.minA?[['Ajuste a tarifa mínima',q.sub-q.L.reduce((a,[,v])=>a+v,0)]]:[])].map(([c,v])=>`<tr><td>${c}</td><td class="n">${mx(v)}</td></tr>`).join('')}
+ ${t.pct?`<tr><td>Honorario variable (${t.pct}%)</td><td class="n" style="color:var(--gray)">se define en la reunión técnica</td></tr>`:''}
+ ${q.V.length?q.V.map(([c,v])=>`<tr><td>${c}</td><td class="n">${mx(v)}</td></tr>`).join(''):`<tr><td>Viáticos</td><td class="n">Sin cargo</td></tr>`}
+ <tr><td>Subtotal</td><td class="n">${mx(q.base)}</td></tr><tr><td>IVA 16%</td><td class="n">${mx(q.iva)}</td></tr>
+ <tr class="tot"><td>Total</td><td class="n">${mx(q.tot)}</td></tr></tbody></table>
+ <div class="terms"><div>· Anticipo del 50% (${mx(q.ant)}) al aceptar; saldo de ${mx(q.tot-q.ant)} contra entrega del avalúo.</div><div>· El plazo de entrega corre a partir de que tu expediente esté completo y se confirma en la reunión técnica.</div><div>· El precio se calcula con la información declarada; si la documentación difiere, se ajusta antes de iniciar el trabajo.</div></div>
+ <div class="legal">avalluo · Quantía Inteligencia en Valuación, S.A. de C.V. · Avalúo emitido por corredor público.</div></div>`;
+ $('#nda').innerHTML=NDA;$('#c2t').textContent=`Acepto la cotización ${S.folio} y sus condiciones.`;$('#antv').textContent=mx(q.ant);
+ $('#c1').checked=$('#c2').checked=false;$('#acceptBtn').disabled=true}
+
+/* ══════════════ PASO 3 ══════════════ */
+const reqs=()=>{const t=typ();return [...t.legal.map((x,i)=>['L'+i,...x]),...t.tec.map((x,i)=>['T'+i,...x])]};
+function reqRow([id,nm,k,opt]){const f=S.files[id],cls=f==='na'?'na':f?'ok':'';
+ const st=f==='na'?'No aplica':f?(k==='dato'?'Capturado':esc(f)):(k==='dato'?'Pendiente de capturar':'Pendiente');
+ const ctl=k==='dato'?`<input class="inp" data-dato="${id}" value="${esc(f&&f!=='na'?f:'')}" placeholder="Escribe aquí" aria-label="${esc(nm)}">`
+  :`<label class="drop">${f&&f!=='na'?'Reemplazar':'Subir archivo'}<input type="file" data-file="${id}" aria-label="Subir ${esc(nm)}"></label>`;
+ return `<div class="req ${cls}"><span class="dot">${f==='na'?'–':f?'✓':''}</span><div><div class="nm">${nm}${opt?' <span style="color:var(--gray2);font-size:13px">(en su caso)</span>':''}</div><div class="st">${st}</div></div><div class="ctl">${f==='na'?'':ctl}${opt?`<button class="na-btn" data-na="${id}">${f==='na'?'Sí aplica':'No aplica'}</button>`:''}</div></div>`}
+function r3(){const t=typ(),R=reqs();const done=R.filter(r=>S.files[r[0]]).length,pct=Math.round(done/R.length*100);
+ const reqOk=R.every(r=>r[3]?S.files[r[0]]:S.files[r[0]]&&S.files[r[0]]!=='na');
+ $('#expT').textContent=`Expediente ${S.folio}`;$('#expS').textContent=`${t.name} · ${done} de ${R.length} requisitos atendidos`;
+ $('#ringv').textContent=pct+'%';$('#ringc').style.strokeDashoffset=97.4*(1-pct/100);
+ $('#reqs').innerHTML=`<div class="card grp"><h3>Documentos legales</h3>${R.filter(r=>r[0][0]==='L').map(reqRow).join('')}</div>${t.tec.length?`<div class="card grp"><h3>${t.id==='neg'?'Documentos del negocio':'Del bien a valuar'}</h3>${R.filter(r=>r[0][0]==='T').map(reqRow).join('')}</div>`:''}`;
+ $('#vis').innerHTML=t.visita.map(v=>`<li>${v}</li>`).join('');
+ $('#sendExp').disabled=!reqOk;$('#sendHint').textContent=reqOk?'Todo listo. Al enviar, agendas tu reunión técnica.':'Completa los requisitos obligatorios; los marcados «en su caso» puedes indicarlos como «No aplica».'}
+
+/* ══════════════ PASO 4 ══════════════ */
+function r4(){$('#folioRef').textContent=S.folio||'';
+ const it=[['Reunión técnica','Revisamos tu expediente y fijamos la visita.'],['Visita de inspección','En la fecha acordada.'],['Elaboración del avalúo','A partir de la visita.'],['Emisión y entrega','Pago del saldo contra entrega.']];
+ $('#tl').innerHTML=it.map(([a,b],i)=>`<li class="${i===0?'on':''}"><i>${i+1}</i><div><b>${a}</b><small>${b}</small></div></li>`).join('')}
+
+/* ══════════════ EVENTOS ══════════════ */
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.type){if(S.type!==b.dataset.type){S.type=b.dataset.type;S.files={};S.folio=null}save();r1();return}
+ if(b.dataset.seg){S.d[b.dataset.seg]=b.dataset.v;save();for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b);live();return}
+ if(b.dataset.na){const k=b.dataset.na;S.files[k]=S.files[k]==='na'?undefined:'na';save();r3();return}
+ const a=b.dataset.act;if(!a)return;
+ if(a==='toQuote'){if(!ready()){const el=$(!S.d.name?'[data-k=name]':'[data-k=mail]');if(el){el.classList.add('err');el.focus()}return}S.folio=null;show(2)}
+ if(a==='back1')show(1);
+ if(a==='print')window.print();
+ if(a==='accept')show(3);    // TODO backend: registrar aceptación + enviar datos de anticipo
+ if(a==='sendExp')show(4);   // TODO backend: subir archivos al bucket del expediente
+});
+document.addEventListener('input',e=>{const el=e.target;
+ if(el.dataset.k){el.classList.remove('err');S.d[el.dataset.k]=el.type==='number'?Math.max(0,+el.value||0):el.value;
+  if(el.dataset.k==='city'){const o=el.value==='Otra ciudad';$('#kmf').hidden=!o;$('#purpf').classList.toggle('full',!o)}
+  save();live()}
+ if(el.dataset.dato!==undefined&&el.dataset.dato){S.files[el.dataset.dato]=el.value.trim()||undefined;save()}
+ if(el.id==='c1'||el.id==='c2')$('#acceptBtn').disabled=!($('#c1').checked&&$('#c2').checked)});
+document.addEventListener('change',e=>{const el=e.target;
+ if(el.dataset.file&&el.files[0]){S.files[el.dataset.file]=el.files[0].name;save();r3()}
+ if(el.dataset.dato){r3()}
+ if(el.id==='c1'||el.id==='c2')$('#acceptBtn').disabled=!($('#c1').checked&&$('#c2').checked)});
+for(const ev of ['dragenter','dragover'])document.addEventListener(ev,e=>{const d=e.target.closest&&e.target.closest('.drop');if(d){e.preventDefault();d.classList.add('over')}});
+for(const ev of ['dragleave','drop'])document.addEventListener(ev,e=>{const d=e.target.closest&&e.target.closest('.drop');if(!d)return;d.classList.remove('over');if(ev==='drop'){e.preventDefault();const f=e.dataTransfer.files[0],inp=d.querySelector('input');if(f){S.files[inp.dataset.file]=f.name;save();r3()}}});
+
+/* inicio */
+const pt=P.get('tipo');if(pt&&T.some(t=>t.id===pt)&&!S.type)S.type=pt;
+if(S.step>1&&!quote())S.step=1;
+show(S.step);
+}
+</script>
+</body>
+</html>
